@@ -491,7 +491,9 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   SAMEORIGIN` e uma CSP **mínima** (`base-uri 'self'; frame-ancestors 'self'`). A CSP que barra
   script injetado ainda não entra: 25 páginas têm `<script>` dentro do HTML e o `srcdoc` do
   Editor Web herda a CSP da página. O plano está em `tasks/backlog.md`. Ferramenta nova já nasce
-  sem script/estilo dentro do HTML, para não aumentar a conta.
+  sem script/estilo dentro do HTML, para não aumentar a conta. `SECURITY.md` diz o que está no escopo e
+  como relatar; `.github/dependabot.yml` acompanha `scripts/`, os dois apps e as ações do CI — **não** a
+  CDN (Bootstrap, Font Awesome, AlaSQL, Quill, pinadas com SRI): essas se trocam à mão.
 - **Integridade de CDN (SRI)**: toda tag de `cdn.jsdelivr`/`cdnjs` tem `integrity` +
   `crossorigin`. Ao adicionar biblioteca de CDN, **gerar o hash junto** — sem ele,
   comprometimento do CDN executa JS arbitrário em todas as páginas. O hash sai do pacote npm

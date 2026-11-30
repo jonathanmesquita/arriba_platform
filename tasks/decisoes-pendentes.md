@@ -306,3 +306,14 @@ O dono enviou os manuais que a rede da sessão não alcançava, e todos foram li
 validadoras do Bradesco (batem 6 de 6 abas com `banks/bradesco.js`) e do BMP, e o CNAB 444 (era o layout de
 remessa do Banco Paulista/FIDC). O que cada layout não resolve está no cabeçalho do arquivo dele e em `backlog.md`.
 Segue valendo: **todo layout daqui vem de manual, sem arquivo real de produção para comparar.**
+
+---
+
+## ⏳ Ligar o relato privado de vulnerabilidade no GitHub
+
+O `SECURITY.md` manda quem achar uma falha usar **Security → Report a vulnerability**. Hoje essa opção está **desligada** no repositório (conferido pela API em 30/11/2026), então o botão não existe; o texto tem um plano B (abrir uma issue pedindo contato privado, sem detalhes), mas o caminho certo é ligar a opção.
+
+- **Onde:** repositório → Settings → Code security → *Private vulnerability reporting* → Enable. Na mesma tela, vale ligar o *Dependabot alerts* e o *Dependabot security updates*: o `dependabot.yml` cuida das atualizações de versão, e os alertas de vulnerabilidade são ligados à parte.
+- **Também confirmar:** os prazos do `SECURITY.md` (5 dias para confirmar, 15 para avaliar) são de boa-fé e foram escritos sem consultar você — ajuste ao que você consegue cumprir.
+- **Solução:** _(ligar as opções acima? prazos do jeito que estão?)_
+

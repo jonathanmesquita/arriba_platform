@@ -67,9 +67,6 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] Implantar o `apps/arriba-chat-ia` 📅 2026-10-01 🔼 média #area/chat-ia #esforco/m
   - Contexto: só rodou local; precisa de Postgres gerenciado, variáveis de ambiente e
     `ENCRYPTION_KEY` fora do repositório.
-- [ ] Limite de taxa no `/auth/login` 📅 2026-10-01 🔼 média #area/chat-ia #esforco/p 🤖
-  - Contexto: hoje só há piso de tempo contra enumeração de usuário — não é proteção contra
-    força bruta.
 - [ ] Busca no histórico de conversas 📅 2026-10-01 🔽 baixa #area/chat-ia #esforco/m
 
 ## Área de testes (QA)
@@ -93,7 +90,6 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
     seguem sozinhos. O estado está no banco, então dá para continuar de onde parou.
 - [ ] Tratamento de retorno (bounce) 📅 2026-10-02 🔽 baixa #area/comunicados #esforco/g
   - Contexto: hoje "ENVIADO" significa que o servidor aceitou, não que chegou.
-- [ ] Limite de taxa no login do portal 📅 2026-10-02 🔼 média #area/comunicados #esforco/p 🤖
 
 ## Identidade visual
 

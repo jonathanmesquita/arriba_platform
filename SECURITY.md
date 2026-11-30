@@ -63,6 +63,8 @@ Só a **`main`**, que é o que a Vercel publica. Não há versões antigas manti
 - Resposta de DNS e de API entra na tela por `textContent`, nunca `innerHTML`.
 - Nenhum segredo no repositório: chaves de IA digitadas por quem usa ficam no navegador dela, e as
   da API ficam no servidor. Os apps guardam credencial cifrada (AES-256-GCM).
-- Os dois apps ainda **não** têm limite de tentativas no login (backlog, prioridade média).
+- Os dois apps **limitam as tentativas de login**: 5 falhas seguidas na mesma conta (por IP + e-mail) ou 20
+  falhas de um mesmo IP, em 15 minutos, e o login passa a responder 429 com `Retry-After`. O contador é
+  **memória do processo**: vale para uma instância só, e um ataque distribuído por muitos IPs passa por ele.
 - Dependências de `scripts/` e de `apps/` e as ações do CI são acompanhadas pelo Dependabot
   (`.github/dependabot.yml`).

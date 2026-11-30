@@ -2,7 +2,8 @@
    Layouts CSV do modelo de dados - FONTE UNICA
 
    ARQUIVO GERADO a partir do que ja existia no gerador (o objeto FILES
-   em script.js) + a sequencia oficial de layout-registry.js. Duas telas
+   em script.js). A ordem por Tipo_Registro (LAYOUT_SEQUENCE) mora so no
+   script.js. Duas telas
    consomem este arquivo:
 
      - o Gerador de CSV (script.js), que monta os arquivos;
@@ -188,11 +189,3 @@ export const CSV_LAYOUTS = {
 
 /* Ordem oficial de recepcao (pelo Tipo_Registro). */
 export const LAYOUT_KEYS = ["configuracao","loja","financiado","email","telefone","endereco","contrato","parcela","historico","garantia","avalista","dados_auxiliares","processo","processo_andamento","processo_data","processo_localizador","despesa","mensagem_operacao"];
-
-/* Layout pelo valor da coluna Tipo_Registro. */
-export function layoutPorTipoRegistro(tipo) {
-  const alvo = String(tipo).trim();
-  return Object.entries(CSV_LAYOUTS)
-    .map(([key, l]) => ({ key, ...l }))
-    .find((l) => String(l.tipoRegistro) === alvo) || null;
-}

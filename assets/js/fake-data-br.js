@@ -114,8 +114,46 @@ export function gerarLogradouro() {
   return randomFrom(LOGRADOUROS);
 }
 
+// CEP de 8 dígitos. Os 3 últimos são sorteados de 000 a 999 COM zeros à esquerda: antes o sufixo
+// saía sem preenchimento ("5" em vez de "005") e o `padStart(8)` do fim punha os zeros na frente
+// do CEP inteiro, gerando "00123455" — um CEP que nem começa por faixa existente.
 export function gerarCep() {
-  return `${randomInt(10000, 99999)}${randomInt(0, 999)}`.padStart(8, "0");
+  return `${randomInt(10000, 99999)}${String(randomInt(0, 999)).padStart(3, "0")}`;
+}
+
+/* CNPJ: 8 dígitos de raiz, filial 0001 e 2 dígitos verificadores (módulo 11, o mesmo algoritmo
+   do CPF com outros pesos). O alfanumérico (regra de 2026) usa o mesmo cálculo, com cada
+   caractere valendo o seu código ASCII menos 48 — "0"–"9" valem 0–9 e "A"–"Z", 17–42. Conferido
+   contra o exemplo público da Receita: raiz "12ABC345", filial "01DE" → verificadores "35". */
+const PESOS_CNPJ_12 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+const PESOS_CNPJ_13 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+const CARACTERES_CNPJ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+export function digitoCnpj(caracteres) {
+  // Aceita texto ("12ABC34501DE") ou lista de caracteres; String(lista) juntaria com vírgulas.
+  const lista = Array.isArray(caracteres) ? caracteres.map((c) => String(c).toUpperCase()) : [...String(caracteres).toUpperCase()];
+  const pesos = lista.length === 12 ? PESOS_CNPJ_12 : lista.length === 13 ? PESOS_CNPJ_13 : null;
+  if (!pesos) throw new Error("A base do verificador do CNPJ tem 12 ou 13 caracteres.");
+  const soma = lista.reduce((acc, c, i) => acc + (c.charCodeAt(0) - 48) * pesos[i], 0);
+  const resto = soma % 11;
+  return resto < 2 ? 0 : 11 - resto;
+}
+
+function completarCnpj(base) {
+  const lista = [...base];
+  lista.push(String(digitoCnpj(lista)));
+  lista.push(String(digitoCnpj(lista)));
+  return lista.join("");
+}
+
+export function gerarCnpj() {
+  const raiz = Array.from({ length: 8 }, () => String(randomInt(0, 9)));
+  return completarCnpj([...raiz, "0", "0", "0", "1"]);
+}
+
+export function gerarCnpjAlfanumerico() {
+  const raiz = Array.from({ length: 8 }, () => CARACTERES_CNPJ[randomInt(0, CARACTERES_CNPJ.length - 1)]);
+  return completarCnpj([...raiz, "0", "0", "0", "1"]);
 }
 
 // Data aleatoria (string "YYYY-MM-DD") entre duas datas (inclusive).

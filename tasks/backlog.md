@@ -13,22 +13,13 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] Decidir o que fazer com `assets/icons/favicon_old.ico` 📅 2026-11-16 🔽 baixa #area/site #esforco/p 🤖
   - Contexto: é o ícone cinza anterior, renomeado pelo dono ao subir o novo; nenhuma página o referencia (conferido com grep)
   - Ação: apagar, se a cópia não for mais necessária — o git guarda o arquivo de qualquer forma
+- [ ] Decidir se apaga três funções públicas sem nenhum uso: `desbloquearBadge` e `resetProgress` (`gamification.js`) e `resetStore` (`sql-query-store.js`) 📅 2026-11-30 🔽 baixa #area/ferramentas #esforco/p 🤖
+  - Contexto: a limpeza de nov/2026 apagou só o que era específico de uma tela e estava morto; essas três são API pública de módulos genéricos feitos para reuso ("trilha nova reusa o motor") e ficaram. Hoje nenhuma tela as chama, e `resetProgress`/`resetStore` seriam a base de um botão "limpar meu progresso"
+  - Ação: ou ligar esse botão (o certo para quem usa o site: dá para zerar o progresso), ou apagar as três
 - [ ] Campos de texto continuam brancos no tema escuro nas telas de CSV→JSON e hash 📅 2026-11-13 🔽 baixa #area/site #esforco/p 🤖
   - Contexto: o `.form-control` do Bootstrap pinta fundo branco fixo; o texto digitado fica legível (passa no contraste), mas a caixa branca destoa do tema escuro
   - Local: `tools/dados/csv-to-json/csv-to-json.html`, `tools/dados/hash-generator/hash-generator.html`
   - Ação: campo pelos tokens (`--surface`, `--ink`, `--line-strong`), como nas telas novas; achado ao corrigir o contraste, adiado por não reprovar
-- [ ] Tela de dados fictícios ainda tem cópia própria de CPF, CNPJ e CEP 📅 2026-11-13 🔽 baixa #area/ferramentas #esforco/p 🤖
-  - Contexto: a fonte única é `assets/js/fake-data-br.js`; o RG já vem de lá, o resto não
-  - Local: `tools/cobranca/massa-dados/script.js` (`generateCpf`, `generateCnpjNumeric`, `generateCep`)
-  - Ação: importar do módulo e apagar as cópias; o CNPJ alfanumérico precisa entrar no módulo antes
-- [ ] Apagar a cópia morta do patch de Tipo_Registro 📅 2026-10-02 🔽 baixa #area/ferramentas #esforco/p 🤖
-  - Contexto: `patch-tipo-registro-layout.js` (251 linhas) não é carregado por página nenhuma
-    — o HTML só carrega `script.js` e `bmp-layout.js`. A sequência que ele define já está
-    dentro de `script.js:7`. São duas cópias da mesma tabela, e só uma é usada: quem editar
-    a errada não vê efeito. `LAYOUT_FIX.md` documenta correção de layout já aplicada.
-  - Local: `tools/cobranca/arriba-csv-generator/`
-  - Ação: conferir com `grep` que nada referencia (feito) e remover os dois.
-
 ## Ferramentas
 
 - [ ] CNAB: conferir o dígito verificador do CPF/CNPJ do pagador na leitura e no gerador 📅 2026-11-17 🔽 baixa #area/ferramentas #esforco/p 🤖

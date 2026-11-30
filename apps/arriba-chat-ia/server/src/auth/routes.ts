@@ -32,6 +32,7 @@ import { registrarAuditoria } from "../audit/log.js";
 import { asyncHandler } from "../http/errors.js";
 import { verificarSenha, hashSenha } from "./password.js";
 import { criarRequireAuth, usuarioDaRequisicao } from "./middleware.js";
+import { criarGuardaDeLogin } from "./limiteTentativas.js";
 import {
   assinarToken,
   definirCookieSessao,
@@ -105,9 +106,11 @@ function usuarioPublico(usuario: {
 export function criarAuthRouter(env: Env): Router {
   const router = Router();
   const requireAuth = criarRequireAuth(env);
+  const guardaDeLogin = criarGuardaDeLogin();
 
   router.post(
     "/auth/login",
+    guardaDeLogin.verificar,
     asyncHandler(async (req, res) => {
       const inicio = Date.now();
       const { email, senha } = esquemaLogin.parse(req.body);
@@ -147,6 +150,17 @@ export function criarAuthRouter(env: Env): Router {
           metadata: { email, motivo }
         });
 
+        // Uma linha de auditoria quando o limite fecha a porta — não uma por tentativa recusada.
+        if (guardaDeLogin.falhou(req).bloqueouAgora) {
+          await registrarAuditoria({
+            userId: null,
+            action: "auth.login_bloqueado",
+            success: false,
+            ip,
+            metadata: { email, motivo: "limite_de_tentativas" }
+          });
+        }
+
         await aguardarPiso(inicio);
         res.status(401).json({ error: "CREDENCIAIS_INVALIDAS", message: MENSAGEM_FALHA_LOGIN });
         return;
@@ -166,6 +180,7 @@ export function criarAuthRouter(env: Env): Router {
         }
       });
 
+      guardaDeLogin.deuCerto(req);
       const token = assinarToken(env, atualizado);
       definirCookieSessao(res, env, token);
 

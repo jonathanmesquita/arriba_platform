@@ -52,10 +52,15 @@ jobs:
           cache: npm
           cache-dependency-path: apps/arriba-chat-ia/package-lock.json
       - run: npm ci --no-audit --no-fund
-      # O src/db.ts importa o client gerado; gerar não conecta em banco
-      # (o client é criado só no primeiro uso, ver o comentário em db.ts).
-      - name: Client do Prisma (mesmo passo do script de build)
-        run: npx --workspace=server prisma generate
+      # O build vem ANTES do typecheck: ele roda `prisma generate`, e o src/db.ts importa o client
+      # gerado (gerar não conecta em banco; o client é criado só no primeiro uso, ver db.ts). Sem o
+      # client, o typecheck falha por "módulo não encontrado", que não é erro do código.
+      # Os testes (`tsx`) não compilam: sem estes dois passos, uma troca de compilador ou de tipos
+      # (foi o TypeScript 7) passava verde com o build quebrado.
+      - name: Build (gera o client do Prisma e compila servidor e web)
+        run: npm run build
+      - name: Typecheck
+        run: npm run typecheck
       - name: Testes do servidor
         run: npm test
 
@@ -73,6 +78,11 @@ jobs:
           cache: npm
           cache-dependency-path: apps/comunicados/package-lock.json
       - run: npm ci --no-audit --no-fund
+      # Mesma ordem do app de chat: build (que roda `prisma generate`), typecheck, testes.
+      - name: Build (gera o client do Prisma e compila servidor e web)
+        run: npm run build
+      - name: Typecheck
+        run: npm run typecheck
       - name: Testes do servidor
         run: npm test
 

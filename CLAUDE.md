@@ -70,8 +70,11 @@ cd scripts && npm install && npm run contraste
 O `scripts/package.json` existe **só** para essas conferências — o site continua sem build e
 sem dependência. Não mova nada dele para a raiz. **As duas rodam sozinhas em todo PR**
 (`.github/workflows/conferencias.yml`), junto com `node --check` em todo `.js` fora de
-`apps/` e os testes de servidor de cada app de `apps/` (um job por app, com o lockfile dele;
-nenhum precisa de banco nem de segredo — o do chat só roda `prisma generate` antes); o
+`apps/` e, em cada app de `apps/` (um job por app, com o lockfile dele; nenhum precisa de banco nem de
+segredo), **`build`, `typecheck` e os testes de servidor, nessa ordem**: o `build` roda o `prisma generate`
+e o `typecheck` depende do client gerado. Os testes rodam via `tsx` e não compilam — sem `build` e
+`typecheck`, o TypeScript 7 (PR do Dependabot) passou verde com o build quebrado (TS2882 no
+`import "./styles.css"`); o
 `arriba-api` tem o próprio workflow com os testes dele.
 
 ## Regra de ouro: fonte única

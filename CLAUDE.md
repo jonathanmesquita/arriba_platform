@@ -477,6 +477,17 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   em muitos documentos (era 48% do texto quando a base eram páginas de template), e isso
   depende de `textoDeHtml()` **preservar a quebra de bloco**. A resposta cita `[1]`, `[2]` e
   as fontes ficam gravadas em `Message.knowledgeUsed`.
+- **Limite de tentativas de login** (`server/src/auth/limiteTentativas.ts`, nov/2026; o arquivo é **igual nos
+  dois apps** porque cada app é independente e não importa do outro): depois de 5 falhas na mesma conta
+  (chave **IP + e-mail**) ou 20 de um mesmo IP em 15 minutos, `/auth/login` responde **429** com
+  `Retry-After`, **antes** de consultar o banco e de pagar o scrypt. Conta só **falha** (acerto zera a conta).
+  A chave leva o IP **de propósito**: só com o e-mail, qualquer pessoa derrubaria o login de outra errando a
+  senha dela. O bloqueio não depende de o e-mail existir (a chave é o texto digitado), para não virar jeito
+  de enumerar contas. A auditoria ganha **uma** linha quando a porta fecha (`auth.login_bloqueado` no chat,
+  `login.bloqueado` no comunicados), não uma por tentativa recusada — senão o atacante enche a tabela de log.
+  O estado é **memória**: reiniciar zera, mais de uma instância conta separado e ataque por muitos IPs passa.
+  Atrás de proxy o IP só é o do visitante com `trust proxy` ligado (o chat liga em produção; o comunicados
+  roda direto na máquina de quem opera). Testes em `tests/limiteTentativas.test.ts`, com relógio injetado.
 - **Comunicados** (`apps/comunicados/`, out/2026): portal de cartas modelo e disparo de
   e-mail. **SQLite**, e não Postgres: roda na máquina de quem opera, e um arquivo em
   `dados/` elimina servidor de banco, porta e usuário para administrar. Quatro regras

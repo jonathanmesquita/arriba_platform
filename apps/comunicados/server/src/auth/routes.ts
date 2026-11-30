@@ -18,6 +18,7 @@ import type { Env } from "../env.js";
 import { AppError, asyncHandler, ipDaRequisicao } from "../http/errors.js";
 import { hashSenha, validarForcaSenha, verificarSenha } from "./password.js";
 import { criarRequireAuth, usuarioDaRequisicao } from "./middleware.js";
+import { criarGuardaDeLogin } from "./limiteTentativas.js";
 import { assinarToken, definirCookieSessao, limparCookieSessao } from "./session.js";
 
 const esquemaLogin = z.object({
@@ -37,9 +38,11 @@ const HASH_FALSO = "scrypt$16384$8$1$MDAwMDAwMDAwMDAwMDAwMA==$MDAwMDAwMDAwMDAwMD
 export function rotasDeAutenticacao(env: Env): Router {
   const router = Router();
   const requireAuth = criarRequireAuth(env);
+  const guardaDeLogin = criarGuardaDeLogin();
 
   router.post(
     "/auth/login",
+    guardaDeLogin.verificar,
     asyncHandler(async (req, res) => {
       const { email, senha } = esquemaLogin.parse(req.body ?? {});
 
@@ -52,9 +55,16 @@ export function rotasDeAutenticacao(env: Env): Router {
         await prisma.auditoria.create({
           data: { acao: "login.falha", detalhe: email, ip: ipDaRequisicao(req) }
         });
+        // Uma linha quando o limite fecha a porta — não uma por tentativa recusada.
+        if (guardaDeLogin.falhou(req).bloqueouAgora) {
+          await prisma.auditoria.create({
+            data: { acao: "login.bloqueado", detalhe: email, ip: ipDaRequisicao(req) }
+          });
+        }
         throw new AppError(401, "CREDENCIAIS_INVALIDAS", "E-mail ou senha não conferem.");
       }
 
+      guardaDeLogin.deuCerto(req);
       await prisma.usuario.update({ where: { id: usuario.id }, data: { ultimoLoginEm: new Date() } });
       definirCookieSessao(res, env, assinarToken(env, usuario));
 

@@ -67,13 +67,17 @@ function blocoDeCampos(defs, chaves, prefixo) {
   return raiz;
 }
 
-export function montarGerador(raiz, layout, direcao, { aoMudarEstado } = {}) {
+export function montarGerador(destino, layout, direcao, { aoMudarEstado } = {}) {
+  // Tudo (conteúdo E ouvintes) mora numa área nova: trocar de layout ou de tipo de lote
+  // reconstrói o gerador, e ouvinte preso no `destino` continuaria vivo, com a definição do layout
+  // anterior — era o que lançava "Cannot read properties of undefined (reading 'find')".
+  const raiz = document.createElement("div");
+  destino.replaceChildren(raiz);
   const L = layout[direcao];
   const form = L.formulario;
   let contador = 0;
   let linhasGeradas = null;
 
-  raiz.replaceChildren();
   const caixaArquivo = el("div");
   const caixaLote = el("div");
   const listaTitulos = el("div");

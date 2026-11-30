@@ -215,6 +215,13 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
     o download com erro** e, depois de gerar, passa o arquivo pelas mesmas regras da leitura
     (autoverificação: erro ali é defeito do layout, não de quem digitou). Pontuação de CPF/CEP
     é tolerada; ano fora de 1971–2070 em DDMMAA é erro (leria outro século).
+  - **CPF/CNPJ do pagador** (`avisoDeDocumento` em `validacao.js`, nov/2026): em todo layout que declare
+    `codInscPagador` + `numInscPagador` no detalhe, o **dígito verificador** é conferido (módulo 11, o de
+    `assets/js/validar-documentos.js`) na leitura, no `validarDados` e na tela do gerador, como **aviso**. Não é
+    erro porque o manual de cada banco 400 não diz que ele rejeita (o 240 do Santander diz, e lá é erro). O que
+    não se sabe fica **sem mensagem**: tipo que não é 01 nem 02 (PIS, "não tem", "outros"), tipo em branco
+    (o campo é opcional em vários layouts — sem ele não dá para saber se o número é CPF ou CNPJ) e número em
+    branco ou zerado. Na tela, mudar o tipo reconfere o número da mesma linha.
   - **Campo numérico em branco não é reportado** de propósito: não há fonte confirmando se cada
     layout quer zeros ou brancos. A regra do projeto continua — o que não se confirma em fonte
     não vira erro. **Não estão implementados** (dependem do manual do banco, que a sessão não

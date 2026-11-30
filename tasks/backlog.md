@@ -22,10 +22,6 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
   - Ação: campo pelos tokens (`--surface`, `--ink`, `--line-strong`), como nas telas novas; achado ao corrigir o contraste, adiado por não reprovar
 ## Ferramentas
 
-- [ ] CNAB: conferir o dígito verificador do CPF/CNPJ do pagador na leitura e no gerador 📅 2026-11-17 🔽 baixa #area/ferramentas #esforco/p 🤖
-  - Contexto: o algoritmo do CPF/CNPJ é público e já está testado em `assets/js/fake-data-br.js`; hoje o CNAB só confere tamanho e se é dígito (`validacao.js`)
-  - Local: `tools/cobranca/cnab400/validacao.js` (`validarValor`, `validarLinhas`), campo `numInscPagador`
-  - Ação: validar só quando `codInscPagador` indica CPF (01) ou CNPJ (02); aviso, não erro, enquanto o tipo não for confirmado no manual de cada banco
 - [ ] CNAB Inter 400: confirmar a numeração "ocorrência 01–04" do trailer do retorno e montar tipos 2 e 3 na tela 📅 2026-11-18 🔽 baixa #area/ferramentas #esforco/m 🤖
   - Contexto: o manual do Inter não liga os códigos do detalhe (02 aberto, 03 erro, 06 pago, 07 cancelado) à numeração do trailer; hoje o gerador grava o trailer do retorno zerado. Os registros tipo 2 (mensagens, descontos 2 e 3) e tipo 3 (e-mail e beneficiário final) são lidos e validados, mas a tela só monta o tipo 1
   - Local: `tools/cobranca/cnab400/banks/inter.js` (`RETORNO_TRAILER_FIELDS`, comentário do cabeçalho)

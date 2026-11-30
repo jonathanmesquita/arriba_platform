@@ -14,7 +14,7 @@
 
 import { BANKS } from "./banks/registry.js";
 import { parseArquivo, gerarArquivo } from "./engine.js";
-import { lerEValidar, validarValor, validarLinhas } from "./validacao.js";
+import { avisoDeDocumento, lerEValidar, validarValor, validarLinhas } from "./validacao.js";
 import { mostrarMensagem, limparMensagem, irParaCampo, mostrarResumo, atualizarProgresso } from "../validacao-ux.js";
 import { gerarNome, gerarCpf, gerarValorAleatorio, formatarNumeroBr } from "../../../assets/js/fake-data-br.js";
 
@@ -592,12 +592,24 @@ let resumoGerador = null;
 
 const tipoDoCampo = el => (el.closest(".det-row") ? "detalhe" : "header");
 
+/* Achados de um campo: os do próprio valor mais, no número de inscrição do pagador,
+   o aviso de dígito verificador (que depende do campo "tipo de inscrição" da mesma linha). */
+function achadosDoCampo(el, def) {
+  const achados = validarValor(def, el.value);
+  if (def.key === "numInscPagador") {
+    const tipo = el.closest(".det-row")?.querySelector('[data-k="codInscPagador"]');
+    const aviso = tipo ? avisoDeDocumento(tipo.value, el.value) : null;
+    if (aviso) achados.push({ nivel: "aviso", mensagem: aviso });
+  }
+  return achados;
+}
+
 function validarFormulario(container, kind, rotuloLinha) {
   const itens = [];
   container.querySelectorAll("[data-k]").forEach(el => {
     const def = fieldDef(el.dataset.k, kind);
     if (!def) return;
-    const achados = validarValor(def, el.value);
+    const achados = achadosDoCampo(el, def);
     mostrarMensagem(el, achados);
     if (!achados.length) return;
     // erro em campo opcional recolhido não pode ficar escondido
@@ -632,9 +644,15 @@ function aoAlterarCampo(e) {
   if (e.type === "input") { atualizarProgressoGerador(); return; }
   const def = fieldDef(el.dataset.k, tipoDoCampo(el));
   if (!def) return;
-  const achados = validarValor(def, el.value);
+  const achados = achadosDoCampo(el, def);
   mostrarMensagem(el, achados);
   if (!achados.some(a => a.nivel === "erro")) resumoGerador?.remover(el);
+  // Trocar o tipo de inscrição (CPF/CNPJ) muda a conferência do número ao lado.
+  if (el.dataset.k === "codInscPagador") {
+    const numero = el.closest(".det-row")?.querySelector('[data-k="numInscPagador"]');
+    const defNumero = numero && fieldDef("numInscPagador", "detalhe");
+    if (numero && defNumero && numero.value.trim()) mostrarMensagem(numero, achadosDoCampo(numero, defNumero));
+  }
   atualizarProgressoGerador();
 }
 

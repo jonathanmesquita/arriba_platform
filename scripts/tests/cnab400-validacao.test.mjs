@@ -5,7 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gerarArquivo } from "../../tools/cobranca/cnab400/engine.js";
 import { BANKS } from "../../tools/cobranca/cnab400/banks/registry.js";
-import { dataValida, lerEValidar, validarDados, validarLinhas, validarValor } from "../../tools/cobranca/cnab400/validacao.js";
+import { avisoDeDocumento, dataValida, lerEValidar, validarDados, validarLinhas, validarValor } from "../../tools/cobranca/cnab400/validacao.js";
+import { gerarCnpj, gerarCpf } from "../../assets/js/fake-data-br.js";
 
 const LAYOUTS = BANKS.flatMap(({ nome, config }) =>
   Object.entries(config)
@@ -187,3 +188,79 @@ test("validarDados percorre cabeçalho e títulos e diz onde está o erro", () =
   assert.equal(p.onde, "detalhe");
   assert.equal(p.indice, 1);
 });
+
+/* CPF/CNPJ do pagador: dígitos verificadores. AVISO e não erro: o manual de cada banco 400 não diz
+   que o banco rejeita, e a regra do projeto é só chamar de erro o que a fonte confirma. */
+const trocarUltimoDigito = (numero) => numero.slice(0, -1) + String((Number(numero.at(-1)) + 1) % 10);
+
+test("CPF/CNPJ do pagador: quem confere, quando o tipo é 01 ou 02 (avisoDeDocumento)", () => {
+  const cpf = gerarCpf();
+  const cnpj = gerarCnpj();
+  assert.equal(avisoDeDocumento("01", cpf), null);
+  assert.equal(avisoDeDocumento("1", cpf), null, "tipo sem o zero à esquerda");
+  assert.equal(avisoDeDocumento("02", cnpj), null);
+  assert.equal(avisoDeDocumento("01", `000${cpf}`), null, "CPF dentro do campo de 14 posições, com zeros à esquerda");
+  assert.equal(avisoDeDocumento("01", cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")), null, "com pontuação");
+  assert.match(avisoDeDocumento("01", trocarUltimoDigito(cpf)), /^O CPF do pagador/);
+  assert.match(avisoDeDocumento("02", trocarUltimoDigito(cnpj)), /^O CNPJ do pagador/);
+  assert.match(avisoDeDocumento("2", trocarUltimoDigito(cnpj)), /^O CNPJ do pagador/);
+});
+
+test("CPF/CNPJ do pagador: o que não se sabe fica sem mensagem", () => {
+  const ruim = trocarUltimoDigito(gerarCpf());
+  assert.equal(avisoDeDocumento("99", ruim), null, "tipo 'outros'");
+  assert.equal(avisoDeDocumento("03", ruim), null, "PIS/PASEP não é CPF nem CNPJ");
+  assert.equal(avisoDeDocumento("", ruim), null, "tipo em branco");
+  assert.equal(avisoDeDocumento("01", ""), null, "número em branco");
+  assert.equal(avisoDeDocumento("01", "00000000000000"), null, "número zerado");
+  assert.equal(avisoDeDocumento("01", "           "), null);
+});
+
+const comDocumento = LAYOUTS.filter(({ config }) => campo(config, "codInscPagador") && campo(config, "numInscPagador"));
+
+test("leitura: dígito verificador errado vira aviso na linha e na posição do número, em todo layout que tem o campo", () => {
+  assert.ok(comDocumento.length >= 5, `layouts com o campo: ${comDocumento.length}`);
+  for (const { nome, direcao, config } of comDocumento) {
+    const linhas = gerar(config);
+    const idx = linhas.findIndex((l) => l[0] === "1");
+    const tipo = campo(config, "codInscPagador");
+    const num = campo(config, "numInscPagador");
+    const largura = num.fim - num.ini + 1;
+    const achados = (cod, numero) => {
+      const copia = [...linhas];
+      copia[idx] = trocar(trocar(copia[idx], tipo, cod), num, numero.padStart(largura, "0"));
+      return validarLinhas(copia, config, { direcao }).filter((p) => p.codigo === "documento_invalido");
+    };
+    const cpf = gerarCpf();
+    const cnpj = gerarCnpj();
+    assert.deepEqual(achados("01", cpf), [], `${nome}: CPF válido`);
+    assert.deepEqual(achados("02", cnpj), [], `${nome}: CNPJ válido`);
+    const [ruim] = achados("01", trocarUltimoDigito(cpf));
+    assert.ok(ruim, `${nome}: CPF com dígito errado deveria avisar`);
+    assert.equal(ruim.nivel, "aviso", nome);
+    assert.equal(ruim.linha, idx + 1, nome);
+    assert.equal(ruim.campo, "numInscPagador", nome);
+    assert.equal(ruim.ini, num.ini, nome);
+    assert.equal(ruim.fim, num.fim, nome);
+    assert.match(ruim.mensagem, /^Linha \d+: o CPF do pagador/, nome);
+    assert.equal(achados("02", trocarUltimoDigito(cnpj)).length, 1, `${nome}: CNPJ com dígito errado`);
+    assert.deepEqual(achados("99", trocarUltimoDigito(cpf)), [], `${nome}: tipo desconhecido não é conferido`);
+    assert.deepEqual(achados("01", ""), [], `${nome}: número zerado`);
+  }
+});
+
+test("gerador: validarDados avisa o documento do pagador antes de gerar, título a título", () => {
+  const { config } = comDocumento[0];
+  const cpf = gerarCpf();
+  const r = validarDados(config, { header: {}, detalhes: [
+    { codInscPagador: "01", numInscPagador: cpf },
+    { codInscPagador: "01", numInscPagador: trocarUltimoDigito(cpf) },
+    { codInscPagador: "99", numInscPagador: trocarUltimoDigito(cpf) }
+  ] });
+  const docs = r.problemas.filter((p) => p.chave === "numInscPagador" && /dígitos verificadores/.test(p.mensagem));
+  assert.equal(docs.length, 1);
+  assert.equal(docs[0].nivel, "aviso");
+  assert.equal(docs[0].indice, 1, "o segundo título");
+  assert.equal(r.temErro, false, "aviso não bloqueia o download");
+});
+

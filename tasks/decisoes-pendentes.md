@@ -319,11 +319,9 @@ O `SECURITY.md` manda quem achar uma falha usar **Security → Report a vulnerab
 
 ---
 
-## ⏳ `@types/node` 26 com o Node 22 nos apps
+## ✅ `@types/node` 26 com o Node 22 nos apps — mesclado por decisão do dono (30/11/2026)
 
-O Dependabot abriu os PRs #18 (`comunicados`) e #19 (`arriba-chat-ia`) subindo `@types/node` de 22 para 26. Passam em tudo, mas os apps rodam em Node 22 (o CI usa Node 22; `engines` pede `>=20`): os tipos do 26 descreveriam APIs que o runtime não tem, e o compilador deixaria usá-las sem aviso. Os PRs ficaram **abertos de propósito**.
+O Dependabot subiu `@types/node` de 22 para 26 nos dois apps (PRs #18 e #19). Os apps rodam em Node 22 (o CI usa Node 22; `engines` pede `>=20`), então os tipos do 26 descrevem APIs que o runtime não tem, e o compilador deixa usá-las sem aviso. Foi apontado antes de mesclar; **o dono pediu para mesclar mesmo assim**, e os dois entraram com CI verde e `build`, `typecheck` e testes ok.
 
-- **Opção A (recomendada):** fechar os dois PRs e pôr `@types/node` no `ignore` de `semver-major` do `.github/dependabot.yml`, de modo que ele só suba junto com o Node do CI e do deploy.
-- **Opção B:** subir o Node do CI para 26 (ou a versão LTS em vigor) e mesclar os dois.
-- **Solução:** _(A ou B?)_
-
+- **O que fica de risco:** escrever, sem querer, código que usa uma API só do Node 24 ou 26 e só descobrir em produção. O `typecheck` não pega.
+- **Como fechar a brecha quando quiser:** subir o Node do CI e do deploy junto (a versão LTS em vigor), ou voltar `@types/node` à linha do Node 22 e pôr o pacote no `ignore` de `semver-major` do `.github/dependabot.yml`.

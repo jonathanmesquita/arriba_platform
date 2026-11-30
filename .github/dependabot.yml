@@ -1,0 +1,63 @@
+# Atualizações automáticas de dependência (Dependabot).
+#
+# O site em si não tem dependência npm: Bootstrap, Font Awesome, AlaSQL e Quill vêm de CDN com
+# versão exata e hash SRI, e o Dependabot NÃO enxerga CDN. Essas quatro se atualizam à mão (ver
+# "Integridade de CDN (SRI)" no CLAUDE.md). O que ele cobre aqui é o que tem manifesto:
+#   - as ações do GitHub Actions usadas nos fluxos de CI;
+#   - `scripts/`, só as conferências (Playwright);
+#   - os dois apps de `apps/`, que têm backend e banco.
+#
+# Um PR por semana por pasta, com as atualizações menores juntas, para não virar enxurrada.
+# Cada PR passa pelo mesmo CI de qualquer outro (sintaxe, testes, contraste, telas, apps).
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      acoes:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /scripts
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    # O Playwright de `scripts/` é fixado de propósito: a versão do navegador baixada no CI e a do
+    # pacote andam juntas, e um salto de versão maior muda o que as conferências enxergam.
+    # Atualização maior se faz à mão, com as conferências rodadas.
+    ignore:
+      - dependency-name: playwright
+        update-types: ["version-update:semver-major"]
+    groups:
+      conferencias:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: /apps/arriba-chat-ia
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(chat)"
+    groups:
+      menores-e-correcoes:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: /apps/comunicados
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(comunicados)"
+    groups:
+      menores-e-correcoes:
+        update-types: ["minor", "patch"]

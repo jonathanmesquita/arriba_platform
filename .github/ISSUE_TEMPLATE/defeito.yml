@@ -1,0 +1,39 @@
+name: Defeito
+description: Algo no site ou nos apps não funciona como deveria
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Vulnerabilidade de segurança não entra aqui.** Siga o [`SECURITY.md`](https://github.com/jonathanmesquita/arriba_platform/blob/main/SECURITY.md)
+        e não coloque detalhes técnicos numa issue pública.
+
+        Use só dado **fictício** nos exemplos: nada de CPF, CNPJ, nome ou arquivo bancário reais.
+  - type: input
+    id: onde
+    attributes:
+      label: Onde aconteceu
+      description: Endereço da página ou nome da ferramenta
+      placeholder: "Arquivo bancário (CNAB 400) → Gerar"
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abri a ferramenta…
+        2. Escolhi…
+        3. Cliquei em…
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que eu esperava e o que aconteceu
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Navegador e tema
+      placeholder: "Firefox 140, tema escuro"

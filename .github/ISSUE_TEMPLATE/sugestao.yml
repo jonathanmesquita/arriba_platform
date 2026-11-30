@@ -1,0 +1,22 @@
+name: Sugestão
+description: Uma ideia de ferramenta, melhoria ou ajuste de texto
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este é um projeto de estudos; a fila de trabalho mora em `tasks/`. Sugestão boa vira item lá.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como você imagina a solução
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Fonte, quando houver
+      description: Para formato de arquivo ou regra de banco, o manual público em que a regra está. O projeto só implementa o que uma fonte confirma.

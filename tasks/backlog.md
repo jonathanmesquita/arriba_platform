@@ -47,8 +47,6 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] Laboratório: decidir entre dar conteúdo às quatro páginas ou apagá-las 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖
   - Contexto: `pages/lab/**` (4 páginas) dizem "área futura" e "ideia inicial"; para quem avalia o portfólio parece projeto parado. Em 20/11 saíram do menu, da busca e da barra da home; os arquivos ficaram
   - Ação: ou cada lab ganha um experimento de verdade (o "Portfólio em pixel art" tem a ideia mais concreta), ou os arquivos são apagados (conferir com `grep` antes) e o histórico do git guarda
-- [ ] Modelos de issue e de PR 📅 2026-11-20 🔽 baixa #area/infra #esforco/p 🤖
-  - Contexto: `SECURITY.md` e `.github/dependabot.yml` já existem (nov/2026); faltam só os modelos em `.github/ISSUE_TEMPLATE/` e `.github/pull_request_template.md`
 - [ ] Conferir à mão as versões das quatro bibliotecas de CDN (Bootstrap, Font Awesome, AlaSQL, Quill) 📅 2026-11-30 🔽 baixa #area/infra #esforco/p 🤖
   - Contexto: o Dependabot não enxerga CDN; cada uma está pinada em versão exata com hash SRI, então só muda quando alguém troca. Ao trocar, gerar o hash junto (ver "Integridade de CDN" no `CLAUDE.md`)
 - [ ] Páginas de trecho (`pages/**`) sem prévia de compartilhamento própria 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖

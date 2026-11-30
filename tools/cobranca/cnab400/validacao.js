@@ -28,6 +28,30 @@
 "use strict";
 
 import { fld, parseArquivo, dividirLinhas, TAMANHO_REGISTRO_PADRAO } from "./engine.js";
+import { documentoValido } from "../../../assets/js/validar-documentos.js";
+
+/* ---------------------------------------------------------------------
+   CPF/CNPJ do pagador
+
+   Vale para qualquer layout que declare `codInscPagador` (tipo de inscrição)
+   e `numInscPagador` (o número) no detalhe: 01 = CPF e 02 = CNPJ em todos os
+   que temos. Confere os dígitos verificadores (módulo 11, algoritmo público).
+
+   É AVISO, e não erro, de propósito: o manual de cada banco 400 não diz que
+   o banco rejeita documento com dígito errado, e a regra do projeto é só
+   chamar de erro o que a fonte confirma (o 240 do Santander traz a nota que
+   manda recusar, por isso lá é erro). Fica de fora, sem mensagem, o que não
+   se sabe: tipo que não é 01 nem 02 (PIS, "não tem", "outros"), número em
+   branco ou zerado.
+   --------------------------------------------------------------------- */
+
+export function avisoDeDocumento(tipo, numero) {
+  const digitos = String(numero ?? "").replace(/\D/g, "");
+  if (!digitos || /^0+$/.test(digitos)) return null;
+  if (documentoValido(String(tipo ?? "").trim(), digitos) !== false) return null; // válido, ou tipo que não conferimos
+  const nome = String(tipo).replace(/\D/g, "").replace(/^0+/, "") === "1" ? "CPF" : "CNPJ";
+  return `O ${nome} do pagador (${digitos}) não passa na conferência dos dígitos verificadores: pode ser erro de digitação.`;
+}
 
 /* ---------------------------------------------------------------------
    Datas
@@ -221,6 +245,16 @@ export function validarLinhas(linhas, config, opcoes = {}) {
     /* Campo a campo. */
     problemas.push(...conferirCampos(texto, defs, registro, n));
 
+    /* CPF/CNPJ do pagador: dígitos verificadores (aviso; ver avisoDeDocumento). */
+    if (registro === "detalhe") {
+      const tipoInsc = defs.find((d) => d.key === "codInscPagador");
+      const numInsc = defs.find((d) => d.key === "numInscPagador");
+      if (tipoInsc && numInsc) {
+        const aviso = avisoDeDocumento(fld(texto, tipoInsc), fld(texto, numInsc));
+        if (aviso) adiciona("aviso", n, `Linha ${n}: ${aviso.charAt(0).toLowerCase()}${aviso.slice(1)}`, numInsc, "documento_invalido");
+      }
+    }
+
     /* Regras entre campos do mesmo detalhe, declaradas pelo banco em
        `regrasDetalhe`: cada uma recebe { campos (texto cru por chave), linha }
        e devolve uma lista de { nivel, mensagem, campo? }. */
@@ -386,6 +420,17 @@ export function validarDados(config, dados) {
 
   conferir(config.headerFields, header, "header", 0);
   detalhes.forEach((d, i) => conferir(config.detalheFields, d, "detalhe", i));
+
+  /* CPF/CNPJ do pagador: o formulário tem o tipo e o número, então o cruzamento
+     já dá para fazer antes de gerar (aviso; ver avisoDeDocumento). */
+  const numInsc = (config.detalheFields || []).find((d) => d.key === "numInscPagador");
+  if (numInsc) {
+    detalhes.forEach((d, i) => {
+      if (!("codInscPagador" in d) || !("numInscPagador" in d)) return;
+      const aviso = avisoDeDocumento(d.codInscPagador, d.numInscPagador);
+      if (aviso) problemas.push({ nivel: "aviso", mensagem: aviso, onde: "detalhe", indice: i, chave: "numInscPagador", nome: rotuloDe(numInsc), ini: numInsc.ini, fim: numInsc.fim });
+    });
+  }
   return { problemas, temErro: problemas.some((p) => p.nivel === "erro") };
 }
 

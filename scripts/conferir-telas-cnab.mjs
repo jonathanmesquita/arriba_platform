@@ -85,6 +85,35 @@ const linhasDe = (texto) => texto.split(/\r?\n/).filter((l) => l.length);
   confere("400: corrigir o campo apaga a mensagem e o item do resumo",
     await valor.getAttribute("aria-invalid") === null && await p.locator('[data-k="valorTitulo"] + .erro-campo').count() === 0 && await p.locator("#genProblemas li.erro").count() === 0);
 
+  // --- CPF/CNPJ do pagador: dígito errado é AVISO junto do campo, e não bloqueia o arquivo
+  // (o "tipo de inscrição" é opcional e mora no bloco recolhido; sem ele não se sabe se é CPF ou CNPJ)
+  const tipoInsc = p.locator('[data-k="codInscPagador"]').first();
+  const numInsc = p.locator('[data-k="numInscPagador"]').first();
+  if (await tipoInsc.count() && await numInsc.count()) {
+    const definir = async (loc, valor) => {
+      await loc.evaluate((el) => el.closest("details")?.setAttribute("open", ""));
+      if (await loc.evaluate((el) => el.tagName) === "SELECT") await loc.selectOption(valor);
+      else await loc.fill(valor);
+      await loc.blur();
+    };
+    const original = await numInsc.inputValue();
+    const errado = original.slice(0, -1) + String((Number(original.at(-1)) + 1) % 10);
+    const nota = () => p.locator('[data-k="numInscPagador"] + .erro-campo');
+    await definir(tipoInsc, "01");
+    await definir(numInsc, errado);
+    confere("400: CPF com dígito errado mostra aviso junto do campo, sem marcar como erro",
+      /dígitos verificadores/.test(await nota().first().textContent().catch(() => "")) && await numInsc.getAttribute("aria-invalid") === null);
+    await p.click("#btnGenerate");
+    await p.waitForTimeout(250);
+    confere("400: o aviso do documento não bloqueia o download", await p.isEnabled("#btnDownload"));
+    await definir(tipoInsc, "99");
+    confere("400: trocar o tipo para um que não conferimos (99) tira o aviso", await nota().count() === 0);
+    await definir(tipoInsc, "01");
+    confere("400: voltar ao tipo 01 traz o aviso de volta", await nota().count() === 1);
+    await definir(numInsc, original);
+    confere("400: corrigir o número tira o aviso", await nota().count() === 0);
+  }
+
   // --- erro em campo opcional recolhido abre o bloco
   const opcional = p.locator("details.opcionais [data-k]").first();
   if (await opcional.count()) {

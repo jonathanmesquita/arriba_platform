@@ -317,3 +317,13 @@ O `SECURITY.md` manda quem achar uma falha usar **Security → Report a vulnerab
 - **Também confirmar:** os prazos do `SECURITY.md` (5 dias para confirmar, 15 para avaliar) são de boa-fé e foram escritos sem consultar você — ajuste ao que você consegue cumprir.
 - **Solução:** _(ligar as opções acima? prazos do jeito que estão?)_
 
+---
+
+## ⏳ `@types/node` 26 com o Node 22 nos apps
+
+O Dependabot abriu os PRs #18 (`comunicados`) e #19 (`arriba-chat-ia`) subindo `@types/node` de 22 para 26. Passam em tudo, mas os apps rodam em Node 22 (o CI usa Node 22; `engines` pede `>=20`): os tipos do 26 descreveriam APIs que o runtime não tem, e o compilador deixaria usá-las sem aviso. Os PRs ficaram **abertos de propósito**.
+
+- **Opção A (recomendada):** fechar os dois PRs e pôr `@types/node` no `ignore` de `semver-major` do `.github/dependabot.yml`, de modo que ele só suba junto com o Node do CI e do deploy.
+- **Opção B:** subir o Node do CI para 26 (ou a versão LTS em vigor) e mesclar os dois.
+- **Solução:** _(A ou B?)_
+

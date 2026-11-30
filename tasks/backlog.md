@@ -61,6 +61,17 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 
 ## App de chat
 
+- [ ] CI dos apps: rodar `build` e `typecheck`, não só `npm test` 📅 2026-11-30 🔼 média #area/infra #esforco/p 🤖
+  - Contexto: os jobs `app-chat-ia` e `app-comunicados` só rodam `npm test` (funções puras, via `tsx`, sem compilar). Na triagem do Dependabot de 30/11, o PR #24 (TypeScript 7) apareceu **limpo e com CI verde** e quebra o `build` e o `typecheck` — só se viu rodando local. Isso vale para qualquer salto de compilador, de Vite ou de tipos
+  - Local: `.github/workflows/conferencias.yml`
+  - Ação: depois do `npm ci`, rodar `npm run build` (ele já faz o `prisma generate`) e `npm run typecheck` **nessa ordem**: o `typecheck` antes do `generate` falha por falta do client gerado. Conferir o tempo do job
+- [ ] Subir o TypeScript 7 no app de chat (PR #24 do Dependabot, aberto) 📅 2026-11-30 🔽 baixa #area/chat-ia #esforco/p 🤖
+  - Contexto: o `tsc` 7 recusa `import "./styles.css"` em `web/src/main.tsx` (TS2882: sem declaração de tipo para o import de efeito colateral); o 5.9 aceitava. Os demais erros, se houver, só aparecem depois deste
+  - Ação: adicionar `web/src/vite-env.d.ts` com `/// <reference types="vite/client" />` (ou uma declaração de `*.css`), rodar `build` e `typecheck` na branch do Dependabot e só então mesclar. O `comunicados` tem o mesmo `import` e vai precisar do mesmo ajuste quando for para o TypeScript 7
+- [ ] Conversa de teste em cada provedor de IA do app de chat 📅 2026-11-30 🔼 média #area/chat-ia #esforco/p
+  - Contexto: em 30/11 entraram o `@anthropic-ai/sdk` 1.x e o `@google/genai` 3.x. Passaram em tipos e testes, mas os provedores nunca rodaram contra a API real (os testes cobrem só os erros e o catálogo)
+  - Ação (dono, junto da implantação do app): uma pergunta e uma resposta em streaming por provedor, nos cinco, e ver o erro de chave inválida
+
 - [ ] Implantar o `apps/arriba-chat-ia` 📅 2026-10-01 🔼 média #area/chat-ia #esforco/m
   - Contexto: só rodou local; precisa de Postgres gerenciado, variáveis de ambiente e
     `ENCRYPTION_KEY` fora do repositório.

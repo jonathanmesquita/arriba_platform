@@ -319,8 +319,12 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   reescrever gerador. O **RG** segue o padrão de São Paulo (8 dígitos + verificador, que
   pode ser "X") — não há regra nacional, e a tela diz isso; o dígito foi conferido contra um
   RG de gerador de referência, e esse caso está nos testes. A tela
-  `tools/cobranca/massa-dados/` ainda tem cópia própria de CPF, CNPJ e CEP; o RG já vem do
-  módulo (por isso o `script.js` dela é `type="module"`). A tela **gera sozinha**: ao abrir,
+  `tools/cobranca/massa-dados/` importa CPF, CNPJ (numérico e alfanumérico), RG e CEP do
+  módulo (por isso o `script.js` dela é `type="module"`) e guarda só a formatação e as opções da tela.
+  O CNPJ alfanumérico (regra de 2026) usa o mesmo módulo 11, com cada caractere valendo o código ASCII
+  menos 48, e o cálculo é conferido contra o exemplo público da Receita (12ABC34501DE → DV 35). O CEP já
+  saiu **com zero na frente** em ~9% dos casos (sufixo sem preenchimento + `padStart` no fim): o teste
+  agora exige 8 dígitos sem zero inicial e sufixos como "007". A tela **gera sozinha**: ao abrir,
   ao trocar de gerador e a cada opção mexida — nunca fica vazia nem com dado velho — e
   **"Copiar" fica junto do resultado e leva só os registros**, sem a linha de título (que
   aparece apagada na tela e vai no arquivo). Três cuidados que custaram um teste cada: sair

@@ -3,6 +3,7 @@
 Histórico append-only. O relato longo de cada entrega está no `CLAUDE.md` (Status por partes);
 aqui fica só o registro com data.
 
+- [x] Limpeza do código morto: `patch-tipo-registro-layout.js` (251 linhas), `LAYOUT_FIX.md`, `layout-registry.js` (nenhum import) e `layoutPorTipoRegistro`, todos conferidos com `grep`; a tela de dados fictícios passou a usar CPF, CNPJ (numérico e alfanumérico) e CEP do módulo `fake-data-br.js`, com 5 testes novos; o CEP gerado saía com zero na frente em ~9% dos casos (corrigido) ✅ 2026-11-30 #area/ferramentas
 - [x] `SECURITY.md` (escopo, como relatar, prazos, o que já está feito e o que não está) e Dependabot semanal para `scripts/`, os dois apps e as ações do CI, com as atualizações menores agrupadas; o relato privado do GitHub está desligado e virou decisão pendente ✅ 2026-11-30 #area/infra
 - [x] Teste de tela dos geradores de CNAB 400 e 240 (`npm run telas`, no CI): exemplo + gerar + baixar em todo banco, direção e tipo de lote, erro por campo, resumo, correção ao vivo e "Como preencher"; achou e corrigiu um bug do gerador do 240 (ouvinte preso ao trocar de layout) ✅ 2026-11-30 #area/qa
 - [x] README com o gerador de CNAB 400 em GIF (vazio → erro por campo → resumo → exemplo → letra no valor → corrigido → arquivo gerado) e seis capturas (CNAB 400 e 240, validador de CSV, SQL, editor), geradas do site rodando com dado fictício; WebP e GIF somam 1,2 MB ✅ 2026-11-22 #area/site

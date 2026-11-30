@@ -2,7 +2,8 @@
    de dados e pelos exemplos da tela da API. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { digitoRg, formatarDataBr, formatarRg, gerarCelular, gerarCep, gerarDataEntre, gerarEmail, gerarRg, validarRg } from "../../assets/js/fake-data-br.js";
+import { digitoCnpj, digitoRg, formatarDataBr, formatarRg, gerarCelular, gerarCep, gerarCnpj, gerarCnpjAlfanumerico, gerarCpf, gerarDataEntre, gerarEmail, gerarRg, validarRg } from "../../assets/js/fake-data-br.js";
+import { cnpjValido, cpfValido } from "../../assets/js/validar-documentos.js";
 
 test("celular: DDD + 9 + 8 dígitos", () => {
   for (let i = 0; i < 200; i += 1) assert.match(gerarCelular(), /^\d{2}9\d{8}$/);
@@ -64,3 +65,48 @@ test("RG: pontuação e validação", () => {
   assert.equal(validarRg("123"), false);
   assert.equal(validarRg(""), false);
 });
+
+/* CEP: o sufixo de 3 dígitos tem de ser preenchido com zeros À DIREITA do prefixo. Antes o sufixo
+   saía sem preenchimento e o padStart do fim punha os zeros na frente do CEP inteiro: em ~10% dos
+   casos saía "00123455", que não é um CEP. O prefixo vai de 10000 a 99999, então nenhum CEP
+   fictício começa por zero. */
+test("CEP: 8 dígitos, nunca começa por zero e o sufixo mantém os zeros", () => {
+  const sufixos = new Set();
+  for (let i = 0; i < 3000; i += 1) {
+    const cep = gerarCep();
+    assert.match(cep, /^[1-9]\d{7}$/, cep);
+    sufixos.add(cep.slice(5));
+  }
+  assert.ok([...sufixos].some((s) => s.startsWith("0")), "sufixos com zero à esquerda (ex.: 007) deveriam aparecer");
+});
+
+test("CPF gerado passa na conferência de CPF do site", () => {
+  for (let i = 0; i < 500; i += 1) assert.ok(cpfValido(gerarCpf()), "CPF gerado inválido");
+});
+
+test("CNPJ numérico: 14 dígitos, filial 0001 e verificadores que passam na conferência do site", () => {
+  for (let i = 0; i < 500; i += 1) {
+    const cnpj = gerarCnpj();
+    assert.match(cnpj, /^\d{8}0001\d{2}$/, cnpj);
+    assert.ok(cnpjValido(cnpj), `CNPJ inválido: ${cnpj}`);
+  }
+});
+
+/* O exemplo público da Receita para o CNPJ alfanumérico: raiz 12ABC345, filial 01DE, DV 35.
+   Conferido assim, e não só pelo próprio gerador, para o cálculo não ser testado contra si. */
+test("CNPJ alfanumérico: o exemplo público da Receita dá DV 35", () => {
+  const base = "12ABC34501DE";
+  assert.equal(digitoCnpj(base), 3);
+  assert.equal(digitoCnpj(`${base}3`), 5);
+});
+
+test("CNPJ alfanumérico gerado: 12 caracteres + 2 dígitos, filial 0001, verificadores corretos", () => {
+  for (let i = 0; i < 500; i += 1) {
+    const cnpj = gerarCnpjAlfanumerico();
+    assert.match(cnpj, /^[A-Z0-9]{8}0001\d{2}$/, cnpj);
+    assert.equal(String(digitoCnpj(cnpj.slice(0, 12))), cnpj[12], cnpj);
+    assert.equal(String(digitoCnpj(cnpj.slice(0, 13))), cnpj[13], cnpj);
+  }
+  assert.throws(() => digitoCnpj("123"), /12 ou 13/);
+});
+

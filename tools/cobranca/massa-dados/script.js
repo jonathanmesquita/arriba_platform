@@ -1,6 +1,7 @@
-/* Módulo: o RG vem de assets/js/fake-data-br.js, a fonte única dos
-   geradores de dado fictício (lá ele tem teste automático). */
-import { formatarRg, gerarRg } from "../../../assets/js/fake-data-br.js";
+/* Módulo: CPF, CNPJ, RG e CEP vêm de assets/js/fake-data-br.js, a fonte única dos
+   geradores de dado fictício (lá eles têm teste automático). Aqui ficam só a
+   formatação e as opções da tela. */
+import { formatarRg, gerarCep, gerarCnpj, gerarCnpjAlfanumerico, gerarCpf, gerarRg } from "../../../assets/js/fake-data-br.js";
 
 const state = {
   generator: "nomes",
@@ -286,18 +287,18 @@ function generateRow(generator, index) {
 
   const map = {
     nomes: [nome],
-    cpf: [formatCpf(generateCpf(), punctuationEnabled())],
+    cpf: [formatCpf(gerarCpf(), punctuationEnabled())],
     rg: [generateRg(punctuationEnabled())],
     cnpj: [generateCnpjValue()],
     telefone: [generateDdd(), generatePhone(false)],
     email: [nome, generateEmail(nome, index)],
-    cep: [formatCep(generateCep(), punctuationEnabled()), uf, cidade],
-    endereco: [randomFrom(logradouros), randomInt(10, 9999), randomFrom(bairros), cidade, uf, formatCep(generateCep(), true)],
+    cep: [formatCep(gerarCep(), punctuationEnabled()), uf, cidade],
+    endereco: [randomFrom(logradouros), randomInt(10, 9999), randomFrom(bairros), cidade, uf, formatCep(gerarCep(), true)],
     pessoa: [
       nome,
-      formatCpf(generateCpf(), true),
+      formatCpf(gerarCpf(), true),
       generateRg(true),
-      formatCep(generateCep(), true),
+      formatCep(gerarCep(), true),
       randomFrom(logradouros),
       randomInt(10, 9999),
       randomFrom(bairros),
@@ -315,7 +316,7 @@ function generateRow(generator, index) {
       randomInt(10, 9999),
       cidade,
       uf,
-      formatCep(generateCep(), true),
+      formatCep(gerarCep(), true),
       `${generateDdd()} ${generatePhone(true)}`
     ],
     lorem: [generateLorem()]
@@ -388,10 +389,10 @@ function generateCnpjValue(forcePunctuated = null) {
   const punctuated = forcePunctuated === null ? punctuationEnabled() : forcePunctuated;
 
   if (format === "alfanumerico") {
-    return formatCnpj(generateCnpjAlphanumeric(), punctuated);
+    return formatCnpj(gerarCnpjAlfanumerico(), punctuated);
   }
 
-  return formatCnpj(generateCnpjNumeric(), punctuated);
+  return formatCnpj(gerarCnpj(), punctuated);
 }
 
 function punctuationEnabled() {
@@ -412,62 +413,8 @@ function generateCompanyName() {
   return `${randomFrom(sobrenomes)} ${randomFrom(empresas)} LTDA`;
 }
 
-function generateCpf() {
-  const nums = Array.from({ length: 9 }, () => randomInt(0, 9));
-  nums.push(cpfDigit(nums));
-  nums.push(cpfDigit(nums));
-  return nums.join("");
-}
-
-function cpfDigit(nums) {
-  let sum = 0;
-  const factorStart = nums.length + 1;
-  nums.forEach((num, index) => sum += num * (factorStart - index));
-  const rest = (sum * 10) % 11;
-  return rest === 10 ? 0 : rest;
-}
-
 function formatCpf(cpf, punctuated = true) {
   return punctuated ? cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : cpf;
-}
-
-function generateCnpjNumeric() {
-  const n = Array.from({ length: 8 }, () => randomInt(0, 9)).concat([0, 0, 0, 1]);
-  n.push(cnpjDigit(n));
-  n.push(cnpjDigit(n));
-  return n.join("");
-}
-
-function generateCnpjAlphanumeric() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const base = Array.from({ length: 12 }, (_, index) => {
-    if (index >= 8 && index <= 10) return "0";
-    if (index === 11) return "1";
-    return chars[randomInt(0, chars.length - 1)];
-  });
-
-  base.push(cnpjAlphaDigit(base));
-  base.push(cnpjAlphaDigit(base));
-
-  return base.join("");
-}
-
-function cnpjDigit(nums) {
-  const weights = nums.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  const sum = nums.reduce((acc, num, index) => acc + Number(num) * weights[index], 0);
-  const rest = sum % 11;
-  return rest < 2 ? 0 : 11 - rest;
-}
-
-function cnpjAlphaDigit(chars) {
-  const weights = chars.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  const sum = chars.reduce((acc, char, index) => acc + charValue(char) * weights[index], 0);
-  const rest = sum % 11;
-  return String(rest < 2 ? 0 : 11 - rest);
-}
-
-function charValue(char) {
-  return String(char).toUpperCase().charCodeAt(0) - 48;
 }
 
 function formatCnpj(cnpj, punctuated = true) {
@@ -479,10 +426,6 @@ function formatCnpj(cnpj, punctuated = true) {
 function generateRg(punctuated = true) {
   const rg = gerarRg();
   return punctuated ? formatarRg(rg) : rg;
-}
-
-function generateCep() {
-  return `${randomInt(10000,99999)}${randomInt(100,999)}`;
 }
 
 function formatCep(cep, punctuated = true) {

@@ -6,6 +6,7 @@
   "scripts": {
     "contraste": "node conferir-contraste.mjs",
     "rotas": "node conferir-rotas.mjs",
+    "telas": "node conferir-telas-cnab.mjs",
     "test": "node --test \"tests/*.test.mjs\""
   },
   "devDependencies": {

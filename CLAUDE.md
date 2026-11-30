@@ -225,6 +225,16 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   Texto digitado entra por `textContent`. Gerador novo reusa o módulo — não escrever `.erro-campo` à mão.
   "Como preencher" do 400 é um `<dialog>` (`showModal`, Esc e clique fora fecham) com um **cartão por campo**:
   a versão anterior era uma tabela de 6 colunas num painel lateral e obrigava a rolar de lado.
+- **Teste de tela dos geradores de CNAB** (`scripts/conferir-telas-cnab.mjs`, `npm run telas`, roda no
+  CI): a lógica tem teste; isto prova que a **tela** a usa. Para cada banco do 400, cada direção e cada
+  layout/direção/tipo de lote do 240: "Preencher com exemplo" + "Gerar" tem de dar arquivo sem erro, do
+  tamanho certo, e o download tem de ser igual à prévia. Banco ou layout novo entra sozinho (a lista
+  sai dos `<select>`), mas **o `exemplo` dos campos obrigatórios tem de gerar arquivo válido** — foi
+  assim que o teste achou um bug real: o gerador do 240 deixava ouvinte de `change` preso no elemento
+  de destino, e trocar de layout ou de tipo de lote reconstruía a tela com os ouvintes velhos vivos
+  (definição de layout antiga, erro de JavaScript). Gerador que se reconstrói **cria a própria área**
+  e põe os ouvintes nela. O download do 400 termina com CRLF + 0x1A, de propósito (fim de arquivo
+  que os bancos esperam); o do 240 não.
 - **Modo Gerar do CNAB (nov/2026):** a tela **abre pronta** — primeiro banco, remessa e modo
   Gerar já escolhidos (Validar é um clique). O formulário mostra só os campos **obrigatórios**
   (`obrigatorio: true` na declaração do campo); os opcionais ficam em "Campos opcionais" e o bloco

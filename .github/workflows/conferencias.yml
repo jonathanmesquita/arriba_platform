@@ -99,3 +99,6 @@ jobs:
       - name: Roteador (F5, voltar e link copiado nas páginas de pages/)
         working-directory: scripts
         run: npm run rotas
+      - name: Telas dos geradores de CNAB (todo banco, direção e tipo de lote)
+        working-directory: scripts
+        run: npm run telas

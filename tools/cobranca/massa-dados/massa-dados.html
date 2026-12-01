@@ -220,32 +220,14 @@
       font-size: .94rem;
     }
 
-    /* Campo pelos tokens: o .form-control do Bootstrap é branco fixo e
-       destoa no tema escuro. */
+    /* Cor, borda e foco do campo vêm do tokens.css; aqui só o tamanho. */
     .form-control,
     .form-select {
       min-height: 44px;
       border-radius: 6px;
-      border: 1px solid var(--line-strong);
-      background-color: var(--surface);
-      color: var(--ink);
       width: 100%;
       max-width: 100%;
       min-width: 0;
-    }
-
-    .form-control:focus,
-    .form-select:focus {
-      border-color: var(--red);
-      background-color: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 0 0 .22rem rgb(from var(--red) r g b / .18);
-    }
-
-    /* A seta do <select> é uma imagem escura fixa do Bootstrap; no tema
-       escuro ela some sobre o campo. Imagem não lê token, daí a exceção. */
-    body.dark-mode .form-select {
-      --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23F3E8DC' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
     }
 
     .form-text {

@@ -157,6 +157,12 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
     não em `:root`**, porque o Bootstrap define as dele em `:root` e metade das páginas o
     carrega depois do `tokens.css`. Classe de botão do Bootstrap com cor fixa (`.btn-dark`,
     `.btn-outline-dark`) some no tema escuro: botão é pelos tokens.
+  - **Campo de formulário também vem do `tokens.css`** (`.form-control`, `.form-select`, nov/2026): o Bootstrap
+    pinta o campo de branco fixo e a borda de #dee2e6 (1,3:1). Eram 11 telas com caixa branca no tema escuro e,
+    nos dois temas, borda abaixo dos 3:1 de um controle. Uma regra só, no fim do arquivo, usa superfície, tinta e
+    `--rw-line-strong`, com a seta do `<select>` trocada no escuro (imagem não lê token). Tela nova **não repete
+    cor de campo**: só altura e raio. Não escreva `border-color: #cfc8c1` à mão — era isso que mantinha a borda
+    fraca. Para conferir, medir o `background-color` computado dos campos no tema escuro, não olhar o CSS.
 - **Dark mode:** ativado por `body.dark-mode` (ver `assets/js/theme.js`), salvo em
   localStorage.
 - **Busca do topo (home):** o campo é o `<input id="topbarSearchInput">` da topbar em

@@ -16,10 +16,7 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] Decidir se apaga três funções públicas sem nenhum uso: `desbloquearBadge` e `resetProgress` (`gamification.js`) e `resetStore` (`sql-query-store.js`) 📅 2026-11-30 🔽 baixa #area/ferramentas #esforco/p 🤖
   - Contexto: a limpeza de nov/2026 apagou só o que era específico de uma tela e estava morto; essas três são API pública de módulos genéricos feitos para reuso ("trilha nova reusa o motor") e ficaram. Hoje nenhuma tela as chama, e `resetProgress`/`resetStore` seriam a base de um botão "limpar meu progresso"
   - Ação: ou ligar esse botão (o certo para quem usa o site: dá para zerar o progresso), ou apagar as três
-- [ ] Campos de texto continuam brancos no tema escuro nas telas de CSV→JSON e hash 📅 2026-11-13 🔽 baixa #area/site #esforco/p 🤖
-  - Contexto: o `.form-control` do Bootstrap pinta fundo branco fixo; o texto digitado fica legível (passa no contraste), mas a caixa branca destoa do tema escuro
-  - Local: `tools/dados/csv-to-json/csv-to-json.html`, `tools/dados/hash-generator/hash-generator.html`
-  - Ação: campo pelos tokens (`--surface`, `--ink`, `--line-strong`), como nas telas novas; achado ao corrigir o contraste, adiado por não reprovar
+
 ## Ferramentas
 
 - [ ] CNAB Inter 400: confirmar a numeração "ocorrência 01–04" do trailer do retorno e montar tipos 2 e 3 na tela 📅 2026-11-18 🔽 baixa #area/ferramentas #esforco/m 🤖

@@ -236,3 +236,44 @@ body {
   --bs-code-color: var(--rw-red-ink);
   --bs-secondary-color: var(--rw-muted);
 }
+
+/* ---------------------------------------------------------------------
+   Campos de formulário do Bootstrap (`.form-control`, `.form-select`).
+
+   O Bootstrap pinta o campo de branco fixo e a borda de cinza claro
+   (#dee2e6, 1,3:1 sobre o cartão): no tema escuro vira uma caixa branca e,
+   nos dois temas, a borda não chega nos 3:1 que um controle precisa para
+   ser achado. Aqui o campo sai dos tokens — superfície, tinta e
+   `--rw-line-strong` (a borda de controle). Telas que precisem de altura ou
+   raio próprios só acrescentam isso; cor de campo não se repete por página.
+
+   `body` na frente do seletor para ganhar da regra do próprio Bootstrap sem
+   depender da ordem em que as folhas são carregadas.
+   --------------------------------------------------------------------- */
+body .form-control,
+body .form-select {
+  background-color: var(--rw-surface);
+  color: var(--rw-ink);
+  border-color: var(--rw-line-strong);
+}
+
+body .form-control:focus,
+body .form-select:focus {
+  background-color: var(--rw-surface);
+  color: var(--rw-ink);
+  border-color: var(--rw-red);
+  box-shadow: 0 0 0 .22rem rgb(from var(--rw-red) r g b / .18);
+}
+
+body .form-control:disabled,
+body .form-control[readonly],
+body .form-select:disabled {
+  background-color: var(--rw-surface-2);
+}
+
+/* A seta do <select> é uma imagem escura fixa do Bootstrap e some sobre o
+   campo escuro. Imagem não lê token, daí a exceção. */
+body.dark-mode .form-select,
+:root[data-theme="dark"] body .form-select {
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23F3E8DC' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}

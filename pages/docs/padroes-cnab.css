@@ -1,0 +1,5 @@
+/* Estilos próprios de padroes-cnab.html. Ficam em arquivo (e não num <style> dentro do HTML) por causa da CSP. */
+.container-page ul, .container-page ol { line-height: 1.6; max-width: 76ch; }
+.tabela th, .tabela td { min-width: 120px; }
+/* Link do Bootstrap é azul fixo e reprova sobre a areia; tinta do projeto. */
+main a:not(.btn-arriba) { color: var(--rw-red-ink); }

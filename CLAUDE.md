@@ -536,7 +536,10 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   baixa a linha, e `--atualizar` regrava). Em 4/12/2026 eram **102 violações em 24 páginas** (22 `<style>`, 28
   `<script>`, 46 `style="…"`, 6 de `eval`) e, depois do primeiro lote de migração, **78**: 24 das 28 eram o
   mesmo `initThemeToggle()` copiado em cada página, que virou `assets/js/tema-init.js` (página nova usa
-  `<script type="module" src="…/assets/js/tema-init.js">`, nunca o trecho em linha); o `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
+  `<script type="module" src="…/assets/js/tema-init.js">`, nunca o trecho em linha). O segundo lote moveu os 24 `<style>` para um `<nome-da-página>.css` ao lado do HTML
+  (**56** violações; `style-src-elem` zerou) — página nova linka um `.css`, nunca escreve `<style>`; a prova de que nada
+  mudou foi o **estilo computado de 10.199 elementos, em 26 páginas nos dois temas, idêntico antes e depois**
+  (comparar pixel é mais fraco: páginas com dado aleatório ou hora variam sozinhas). O `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
   o **AlaSQL usa `eval`** (as duas telas de SQL precisam de `'unsafe-eval'`, então a política global não pode
   tê-lo e essas duas páginas levam cabeçalho próprio no `vercel.json`), e `style="…"` também vem do **JavaScript**
   (`innerHTML` com atributo de estilo, ex. `cnab400/ui.js`), não só do HTML — atribuir por `elemento.style.x = …`

@@ -1,0 +1,383 @@
+/* Estilos próprios de massa-dados.html. Ficam em arquivo (e não num <style> dentro do HTML) por causa da CSP. */
+* { box-sizing: border-box; }
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.topbar {
+  min-height: 64px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand {
+  color: var(--red);
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-decoration: none;
+  letter-spacing: -.04em;
+}
+
+.back-link {
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+  font-size: .95rem;
+}
+
+/* Topo baixo de propósito: quem chega quer o dado, e a ferramenta
+   precisa aparecer sem rolar. */
+.hero {
+  background:
+    radial-gradient(circle at 90% 10%, rgb(from var(--red) r g b / .08), transparent 28%),
+    linear-gradient(90deg, var(--bg) 0%, var(--surface) 100%);
+  border-bottom: 1px solid var(--line);
+  padding: 30px 0 24px;
+}
+
+.container-page {
+  width: min(1180px, calc(100% - 44px));
+  margin-inline: auto;
+}
+
+.kicker {
+  color: var(--rw-red-ink);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-weight: 900;
+  font-size: .78rem;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -.06em;
+  font-weight: 300;
+  margin: 0 0 12px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  max-width: 760px;
+  margin: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 0 60px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 86px;
+  padding: 16px;
+}
+
+.sidebar-title {
+  color: var(--rw-red-ink);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-weight: 900;
+  font-size: .76rem;
+  margin: 0 0 10px;
+}
+
+.generator-list {
+  display: grid;
+  gap: 4px;
+}
+
+.generator-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 9px;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.generator-btn:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.generator-btn.active {
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+
+.generator-btn .generator-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-size: .8rem;
+}
+
+.generator-btn.active .generator-icon {
+  background: var(--red);
+  color: var(--rw-on-primary);
+}
+
+.card-section {
+  padding: 24px;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  font-weight: 650;
+  margin: 0 0 8px;
+}
+
+.section-description {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 18px;
+  max-width: 70ch;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+label {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 6px;
+  font-size: .94rem;
+}
+
+/* Cor, borda e foco do campo vêm do tokens.css; aqui só o tamanho. */
+.form-control,
+.form-select {
+  min-height: 44px;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.form-text {
+  color: var(--muted);
+  font-size: .85rem;
+  margin-top: 5px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.btn-arriba {
+  min-height: 44px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  padding: 9px 16px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-arriba[disabled] {
+  opacity: .6;
+  cursor: progress;
+}
+
+.btn-arriba:focus-visible,
+.generator-btn:focus-visible,
+.preview-box:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+.btn-red-arriba {
+  background: var(--red);
+  color: var(--rw-on-primary);
+}
+
+.btn-red-arriba:hover {
+  background: var(--rw-red-ink);
+  color: var(--rw-on-primary);
+}
+
+/* Secundário: contorno, para o botão principal ser um só. */
+.btn-outline-arriba {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-outline-arriba:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+/* Linha de estado (download, cópia, erro). O espaço fica reservado
+   mesmo vazia: se ela surgisse do nada, empurraria o botão Copiar
+   para baixo bem na hora do toque. */
+.status-linha {
+  margin: 12px 0 0;
+  min-height: 1.45em;
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.45;
+}
+.status-linha[data-tipo="ok"] { color: var(--ok-ink); font-weight: 700; }
+.status-linha[data-tipo="erro"] { color: var(--danger-ink); font-weight: 700; }
+
+.resultado {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.resultado-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.resultado-topo h3 {
+  font-size: 1.05rem;
+  font-weight: 900;
+  margin: 0;
+}
+
+.resultado-info {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.btn-copiar[data-estado="copiado"] {
+  border-color: var(--rw-ok);
+  color: var(--ok-ink);
+}
+
+/* Escuro nos dois temas: superfície fixa, com o texto fixo que a acompanha. */
+.preview-box {
+  background: var(--rw-dark);
+  color: var(--rw-on-dark);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 0;
+  max-height: 380px;
+  overflow: auto;
+  font-family: Consolas, Monaco, monospace;
+  font-size: .9rem;
+  line-height: 1.55;
+  white-space: pre;
+  max-width: 100%;
+}
+
+/* A linha de título do CSV, apagada: está no arquivo, não vai na cópia. */
+.preview-box .titulo-csv {
+  opacity: .62;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.so-celular { display: none; }
+
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding-top: 18px;
+  }
+
+  /* No celular, 11 botões empilhados empurravam a ferramenta para
+     depois de duas telas de rolagem: viram um seletor só. */
+  .sidebar { display: none; }
+  .so-celular { display: block; margin-bottom: 16px; }
+
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .container-page {
+    width: calc(100% - 32px);
+  }
+
+  .card-section {
+    padding: 18px 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions .btn-arriba {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .generator-btn { transition: none; }
+}

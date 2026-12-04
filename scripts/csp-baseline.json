@@ -1,11 +1,12 @@
 {
-  "total": 56,
+  "total": 58,
   "paginas": {
     "index.html": 1,
     "pages/admin/configurar-chat.html": 1,
     "pages/admin/painel-api.html": 3,
     "pages/aprender/index.html": 3,
     "tools/cobranca/arriba-csv-generator/csv-template-generator.html": 1,
+    "tools/cobranca/arriba-csv-generator/docs/layout-padrao.html": 2,
     "tools/cobranca/cnab240/cnab240.html": 3,
     "tools/cobranca/cnab400/cnab400.html": 1,
     "tools/cobranca/modelo-carta-decoder/modelo-carta-builder.html": 2,

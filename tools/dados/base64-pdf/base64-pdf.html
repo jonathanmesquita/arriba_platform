@@ -20,6 +20,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
   <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/utilitarios.css" />
 
   <link rel="stylesheet" href="base64-pdf.css" />
 </head>
@@ -57,7 +58,7 @@
 
       <div class="drop-zone" id="dropZone">
         <i class="fa-solid fa-file-arrow-up"></i>
-        <p style="margin:8px 0 2px"><strong>Ou solte aqui</strong> um arquivo .txt/.json com o Base64</p>
+        <p class="texto-soltar"><strong>Ou solte aqui</strong> um arquivo .txt/.json com o Base64</p>
         <small>Clique para selecionar</small>
         <input type="file" id="fileInput" class="hidden" accept=".txt,.json,.b64,text/plain,application/json">
       </div>
@@ -80,7 +81,7 @@
         <div class="meta-card"><span>Origem do Base64</span><strong id="metaSource">-</strong></div>
       </div>
 
-      <div class="actions" style="margin-top:0;margin-bottom:16px">
+      <div class="actions u-mt-0 u-mb-16">
         <button type="button" class="btn-arriba btn-dark-arriba" id="btnDownload"><i class="fa-solid fa-download me-2"></i>Baixar PDF</button>
         <button type="button" class="btn-arriba btn-outline-arriba" id="btnOpen"><i class="fa-solid fa-arrow-up-right-from-square me-2"></i>Abrir em nova aba</button>
       </div>

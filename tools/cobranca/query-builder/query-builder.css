@@ -117,3 +117,9 @@ table.preview-table tr:hover td { background: #fdf9f3; }
   .layout { grid-template-columns: 1fr; }
   .sidebar { position: static; max-height: none; }
 }
+
+/* Antes eram style="…" em linha (CSP) */
+.titulo-bloco { font-size:1.3rem; font-weight:800; margin:0 0 14px; }
+.dica-campo-pequena { color:var(--muted); font-size:.78rem; margin:-8px 0 14px; }
+.dica-campo { color:var(--muted); font-size:.88rem; margin:-8px 0 14px; }
+.nota-suave { color:var(--muted); margin-top:10px; font-size:.88rem; }

@@ -9,3 +9,6 @@ textarea{min-height:180px;font-family:Consolas,monospace}
 .btn-principal:hover,.btn-principal:focus-visible{background:var(--rw-red-ink);color:var(--rw-on-primary)}
 .btn-secundario{background:transparent;color:var(--ink);border:1px solid var(--line-strong);font-weight:800}
 .btn-secundario:hover,.btn-secundario:focus-visible{background:var(--surface-soft);color:var(--ink)}
+
+/* Antes eram style="…" em linha (CSP) */
+.saida-escura { white-space:pre-wrap; background:#101010; color:#eaeaea; padding:16px; border-radius:8px; }

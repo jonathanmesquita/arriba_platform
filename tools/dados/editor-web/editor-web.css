@@ -115,3 +115,6 @@ textarea.code-editor:focus { outline: 2px solid var(--red); outline-offset: -2px
   textarea.code-editor { min-height: 300px; }
   .preview-frame { min-height: 340px; }
 }
+
+/* Antes eram style="…" em linha (CSP) */
+.exemplo-btn-compacto { padding:2px 9px; font-size:.7rem; }

@@ -11,6 +11,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
   <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/utilitarios.css" />
 
   <link rel="stylesheet" href="index.css" />
 </head>
@@ -55,9 +56,9 @@
       <div class="progresso-grid">
         <div class="panel progresso-main">
           <div class="stat-row" id="statRow"></div>
-          <div class="progress-bar-track"><div class="progress-bar-fill" id="barra" style="width:0%"></div></div>
+          <div class="progress-bar-track"><div class="progress-bar-fill u-w-0" id="barra"></div></div>
           <div class="progress-label" id="barraLabel">0% da trilha de SQL concluída</div>
-          <div id="progressoVazio" class="nota" style="margin-top:16px; display:none">
+          <div id="progressoVazio" class="nota progresso-vazio">
             Você ainda não começou nenhuma trilha neste navegador. Comece pela
             <a href="../../tools/cobranca/treinamento-sql/treinamento-sql.html">trilha de SQL</a> — a
             primeira lição leva uns 20 minutos.
@@ -67,7 +68,7 @@
         <aside class="panel progresso-side">
           <p class="side-title">Conquistas</p>
           <div class="badges-row" id="badgesRow"></div>
-          <p class="progress-label" id="badgesLabel" style="margin-top:12px"></p>
+          <p class="progress-label u-mt-12" id="badgesLabel"></p>
         </aside>
       </div>
     </section>

@@ -319,6 +319,16 @@ O `SECURITY.md` manda quem achar uma falha usar **Security → Report a vulnerab
 
 ---
 
+## ⏳ Página de links para a documentação de sistemas de terceiros (gratuitas)
+
+Pedido do dono em 4/12/2026: ter **acesso fácil, num só lugar, à documentação dos CRMs e sistemas específicos** com a documentação aberta. O gatilho foi uma página da BMP (Gestão de Contratos → Referências de API → Lançamentos → "10 - Incluir Lançamento Múltiplas Parcelas", `POST` com o cabeçalho `IdempotencyKey`), que **não está** em nada do repositório: o único uso do site da BMP é a fonte do layout CNAB 400, em `tools/cobranca/cnab400/banks/bmp.js` (outra seção: BaaS → Layouts de CNAB). Hoje o site não tem nenhuma página de links externos; as de documentação são os padrões CNAB, os guias de diagnóstico e os downloads.
+
+- **Proposta:** uma página só de **links** (nome da documentação, uma linha do que cobre, data da última conferência), no menu e na busca. **Não copiar** o conteúdo: muda, tem direito autoral e envelhece.
+- **O que trava (o que só o dono responde):** (1) a lista de sistemas e o link de cada documentação — a da BMP entra?; (2) "gratuita" = aberta ao público, sem login nem contrato?; (3) **citar nome de produto de terceiro** na tela: o `CLAUDE.md` manda não reintroduzir nome de empresa, produto ou bureau, e nome de banco como rótulo de link é uso descritivo (como nos layouts de CNAB), mas uma lista de sistemas pelo nome vai um passo além do que o projeto fez até aqui.
+- **Solução:** _(lista de links; critério de "gratuita"; pode citar os nomes?)_
+
+---
+
 ## ✅ `@types/node` 26 com o Node 22 nos apps — mesclado por decisão do dono (30/11/2026)
 
 O Dependabot subiu `@types/node` de 22 para 26 nos dois apps (PRs #18 e #19). Os apps rodam em Node 22 (o CI usa Node 22; `engines` pede `>=20`), então os tipos do 26 descrevem APIs que o runtime não tem, e o compilador deixa usá-las sem aviso. Foi apontado antes de mesclar; **o dono pediu para mesclar mesmo assim**, e os dois entraram com CI verde e `build`, `typecheck` e testes ok.

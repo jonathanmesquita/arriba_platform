@@ -534,7 +534,9 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   abre cada página no Chromium e junta as violações; a `scripts/csp-baseline.json` guarda quantas cada página
   tem e a conferência **falha se alguma passar do seu número** (catraca: ninguém piora, cada página migrada
   baixa a linha, e `--atualizar` regrava). Em 4/12/2026 eram **102 violações em 24 páginas** (22 `<style>`, 28
-  `<script>`, 46 `style="…"`, 6 de `eval`); o `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
+  `<script>`, 46 `style="…"`, 6 de `eval`) e, depois do primeiro lote de migração, **78**: 24 das 28 eram o
+  mesmo `initThemeToggle()` copiado em cada página, que virou `assets/js/tema-init.js` (página nova usa
+  `<script type="module" src="…/assets/js/tema-init.js">`, nunca o trecho em linha); o `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
   o **AlaSQL usa `eval`** (as duas telas de SQL precisam de `'unsafe-eval'`, então a política global não pode
   tê-lo e essas duas páginas levam cabeçalho próprio no `vercel.json`), e `style="…"` também vem do **JavaScript**
   (`innerHTML` com atributo de estilo, ex. `cnab400/ui.js`), não só do HTML — atribuir por `elemento.style.x = …`

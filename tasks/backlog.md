@@ -44,10 +44,10 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] Laboratório: decidir entre dar conteúdo às quatro páginas ou apagá-las 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖
   - Contexto: `pages/lab/**` (4 páginas) dizem "área futura" e "ideia inicial"; para quem avalia o portfólio parece projeto parado. Em 20/11 saíram do menu, da busca e da barra da home; os arquivos ficaram
   - Ação: ou cada lab ganha um experimento de verdade (o "Portfólio em pixel art" tem a ideia mais concreta), ou os arquivos são apagados (conferir com `grep` antes) e o histórico do git guarda
-- [ ] Decidir se sobe as bibliotecas de CDN que ficaram atrás 📅 2026-12-01 🔽 baixa #area/infra #esforco/p 🤖
-  - Contexto: conferência de 1/12 (o Dependabot não enxerga CDN). Em uso: Bootstrap **5.3.3** (a mais nova é 5.3.9), Font Awesome **6.5.2** (6.7.2 na mesma série; a 7.x é troca de versão maior, não entra de passagem), AlaSQL **4.19.1** (4.23.5 saiu hoje), Quill **2.0.3** (em dia) e SheetJS **0.18.5** (só no construtor de consultas)
+- [ ] Subir o AlaSQL (4.19.1 → 4.23.5) e decidir sobre o SheetJS 📅 2026-12-04 🔽 baixa #area/infra #esforco/p 🤖
+  - Contexto: Bootstrap (5.3.9) e Font Awesome (6.7.2) subiram em 4/12; a 7.x do Font Awesome é troca de versão maior e não entra de passagem. Quill 2.0.3 está em dia. Sobram o AlaSQL e o SheetJS 0.18.5 (só no construtor de consultas)
+  - AlaSQL: depois de subir, rodar de novo **todas** as queries da trilha de SQL e do playground contra a versão nova (o simulador tem limites que o T-SQL não tem, e a 4.x já quebrou `SELECT * INTO`); gerar o hash junto
   - SheetJS: 0.18.5 é a última versão publicada no npm; as seguintes saem só do CDN do próprio SheetJS. Os avisos públicos de falha dessa série são do **leitor** de planilha (`XLSX.read`), e a tela só **escreve** (`json_to_sheet`, `writeFile`) — não lê arquivo de ninguém, então não está exposta. Se um dia ler `.xlsx` enviado, trocar antes
-  - Ação: subir Bootstrap e Font Awesome na série atual, gerando o hash junto (ver "Integridade de CDN" no `CLAUDE.md`) e rodando contraste, rotas e telas; AlaSQL só depois de rodar de novo todas as queries da trilha de SQL contra a versão nova
 - [ ] Páginas de trecho (`pages/**`) sem prévia de compartilhamento própria 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖
   - Contexto: o link `/#/pages/...` mostra a prévia da home, porque o rastreador não executa o roteador. Resolver exigiria página completa por trecho ou pré-renderização
 - [ ] i18n PT/EN e paleta de comandos `Ctrl/Cmd+K` 📅 2026-10-01 🔽 baixa #area/site #esforco/g

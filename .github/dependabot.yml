@@ -4,7 +4,8 @@
 # versão exata e hash SRI, e o Dependabot NÃO enxerga CDN. Essas quatro se atualizam à mão (ver
 # "Integridade de CDN (SRI)" no CLAUDE.md). O que ele cobre aqui é o que tem manifesto:
 #   - as ações do GitHub Actions usadas nos fluxos de CI;
-#   - `scripts/`, só as conferências (Playwright);
+#   - `scripts/`, só as conferências (Playwright e o AlaSQL do teste do sandbox SQL — o PR dele fica
+#     vermelho até as duas tags do HTML acompanharem a versão, de propósito: o teste trava as duas iguais);
 #   - os dois apps de `apps/`, que têm backend e banco.
 #
 # Um PR por semana por pasta, com as atualizações menores juntas, para não virar enxurrada.

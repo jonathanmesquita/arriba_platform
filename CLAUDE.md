@@ -529,7 +529,16 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   SAMEORIGIN` e uma CSP **mínima** (`base-uri 'self'; frame-ancestors 'self'`). A CSP que barra
   script injetado ainda não entra: 25 páginas têm `<script>` dentro do HTML e o `srcdoc` do
   Editor Web herda a CSP da página. O plano está em `tasks/backlog.md`. Ferramenta nova já nasce
-  sem script/estilo dentro do HTML, para não aumentar a conta. `SECURITY.md` diz o que está no escopo e
+  sem script/estilo dentro do HTML, para não aumentar a conta — e agora **a conta é conferida**:
+  `npm run csp` (`scripts/conferir-csp.mjs`, roda no CI) serve o site com a política-alvo em `Report-Only`,
+  abre cada página no Chromium e junta as violações; a `scripts/csp-baseline.json` guarda quantas cada página
+  tem e a conferência **falha se alguma passar do seu número** (catraca: ninguém piora, cada página migrada
+  baixa a linha, e `--atualizar` regrava). Em 4/12/2026 eram **102 violações em 24 páginas** (22 `<style>`, 28
+  `<script>`, 46 `style="…"`, 6 de `eval`); o `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
+  o **AlaSQL usa `eval`** (as duas telas de SQL precisam de `'unsafe-eval'`, então a política global não pode
+  tê-lo e essas duas páginas levam cabeçalho próprio no `vercel.json`), e `style="…"` também vem do **JavaScript**
+  (`innerHTML` com atributo de estilo, ex. `cnab400/ui.js`), não só do HTML — atribuir por `elemento.style.x = …`
+  é permitido. `SECURITY.md` diz o que está no escopo e
   como relatar; `.github/dependabot.yml` acompanha `scripts/`, os dois apps e as ações do CI — **não** a
   CDN (Bootstrap, Font Awesome, AlaSQL, Quill, pinadas com SRI, mais o SheetJS no construtor de consultas): essas se trocam à mão — o AlaSQL tem espelho em `scripts/` (ver "Sandbox SQL"), então o Dependabot avisa dele —, e o Bootstrap é **uma versão só em todas as páginas** (hoje 5.3.9; a home já ficou uma temporada numa versão diferente das outras).
 - **Integridade de CDN (SRI)**: toda tag de `cdn.jsdelivr`/`cdnjs` tem `integrity` +

@@ -116,3 +116,6 @@ jobs:
       - name: Telas dos geradores de CNAB (todo banco, direção e tipo de lote)
         working-directory: scripts
         run: npm run telas
+      - name: CSP (catraca - nenhuma página piora a linha de base)
+        working-directory: scripts
+        run: npm run csp

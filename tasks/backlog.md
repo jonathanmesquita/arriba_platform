@@ -4,12 +4,12 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 
 ## Qualidade do site
 
-- [ ] Política de conteúdo (CSP) completa: tirar script e estilo de dentro do HTML 📅 2026-11-20 🔽 baixa #area/site #esforco/g 🤖
-  - Contexto: `vercel.json` (nov/2026) já publica `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS, `X-Frame-Options` e uma CSP só com `base-uri 'self'; frame-ancestors 'self'`. A parte que barra script injetado (`script-src` sem `'unsafe-inline'`) ainda não dá: 25 páginas têm `<script>` dentro do HTML, 24 têm `<style>` e 16 usam `style="…"`
-  - Armadilha: a moldura `srcdoc` do Editor Web **herda a CSP da página** — `script-src` fechado quebra o código de quem usa o editor. Resolver antes (servir o preview de outra origem, ou abrir exceção só nessa página)
-  - Origens que a regra completa precisa liberar: `cdn.jsdelivr.net` (script, estilo, fonte), `api.arriba.jm.dev.br`, `dns.google`, `cloudflare-dns.com`, `api.ipify.org`, `api64.ipify.org`, `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`, `http://localhost:11434` (Ollama), `placehold.co` (imagem); `blob:`/`data:` para a prévia de PDF
-  - Ação: mover cada `<script>`/`<style>` para arquivo, por página; depois subir a CSP em modo `Report-Only`, conferir o console nas telas da lista `ESTADOS` e só então ligar
-
+- [ ] Política de conteúdo (CSP) completa: migrar página por página até a catraca chegar a zero 📅 2026-12-04 🔽 baixa #area/site #esforco/g 🤖
+  - Contexto: `vercel.json` já publica `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS, `X-Frame-Options` e uma CSP só com `base-uri 'self'; frame-ancestors 'self'`. A parte que barra script injetado (`script-src` sem `'unsafe-inline'`) depende de tirar o código de dentro do HTML. `npm run csp` mede isso (ver `CLAUDE.md`): **102 violações em 24 páginas** em 4/12 — 22 `<style>`, 28 `<script>`, 46 `style="…"` e 6 de `eval`. Nenhum `onclick=` no HTML (já está limpo)
+  - Maiores: `query-builder` (15), `sql-playground` (8), `treinamento-sql` (7), `csv-validator` (6), `cnab240` e `painel-api` e `aprender` (5 cada). Rodar com `--detalhe` para a lista
+  - Armadilha 1: a moldura `srcdoc` do Editor Web **herda a CSP da página** — `script-src` fechado quebra o código de quem usa o editor. Resolver antes (servir o preview de outra origem, ou abrir exceção só nessa página)
+  - Armadilha 2: o **AlaSQL usa `eval`** (compila a query em função). As duas telas de SQL precisam de `'unsafe-eval'`: cabeçalho próprio por caminho no `vercel.json`, e a política global sem ele
+  - Ação, em PRs pequenos: (1) migrar as páginas de menos violações, mover `<style>`/`<script>` para arquivo e `style="…"` para classe, rodando contraste, rotas e telas (o `<script>` vira `type="module"` ou `defer` conforme o caso); (2) a cada página, `npm run csp -- --atualizar`; (3) com a linha em zero, subir a política em `Report-Only` no `vercel.json` por uma semana, olhar o console nas telas da lista `ESTADOS`, e só então ligar de verdade. A política-alvo e as origens liberadas estão em `scripts/conferir-csp.mjs`
 - [ ] Decidir o que fazer com `assets/icons/favicon_old.ico` 📅 2026-11-16 🔽 baixa #area/site #esforco/p 🤖
   - Contexto: é o ícone cinza anterior, renomeado pelo dono ao subir o novo; nenhuma página o referencia (conferido com grep)
   - Ação: apagar, se a cópia não for mais necessária — o git guarda o arquivo de qualquer forma

@@ -154,7 +154,7 @@ function renderDiagram() {
 function renderRulesList() {
   const container = document.getElementById("rulesList");
   if (!rules.length) {
-    container.innerHTML = `<p style="font-size:.8rem;color:var(--muted);margin:0">Nenhuma regra ainda.</p>`;
+    container.innerHTML = `<p class="regras-vazio">Nenhuma regra ainda.</p>`;
     return;
   }
   container.innerHTML = rules.map((rule) => `
@@ -230,7 +230,7 @@ function conditionRowHtml(cond, idx, tableOptions, prefix) {
         ${FILTER_OPERATORS.map((op) => `<option value="${op.id}" ${cond.operator === op.id ? "selected" : ""}>${op.label}</option>`).join("")}
       </select>
       ${cond.operator === "between" ? `
-        <input type="text" data-prop="min" value="${escapeHtml(cond.min || "")}" placeholder="Valor mínimo" style="margin-bottom:6px">
+        <input type="text" data-prop="min" value="${escapeHtml(cond.min || "")}" placeholder="Valor mínimo" class="u-mb-6">
         <input type="text" data-prop="max" value="${escapeHtml(cond.max || "")}" placeholder="Valor máximo">
       ` : ["null", "not_null", "no_filter"].includes(cond.operator) ? "" : `
         <input type="text" data-prop="value" value="${escapeHtml(cond.value || "")}" placeholder="${cond.operator === "in" ? "Ex.: 'Ativo','Pendente'" : "Valor"}">

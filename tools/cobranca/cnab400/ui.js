@@ -538,7 +538,7 @@ function generatorViewHtml() {
     <button type="button" class="btn-arriba btn-outline-arriba" id="btnAddRow"><i class="fa-solid fa-plus me-2"></i>Adicionar título</button>
 
     <div id="genProgresso" class="progresso-obrigatorios"></div>
-    <div class="actions" style="margin-top:12px">
+    <div class="actions u-mt-12">
       <button type="button" class="btn-arriba btn-outline-arriba" id="btnExemplo"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Preencher com exemplo</button>
       <button type="button" class="btn-arriba btn-red-arriba" id="btnGenerate"><i class="fa-solid fa-gears me-2"></i>Gerar e validar</button>
       <button type="button" class="btn-arriba btn-dark-arriba" id="btnDownload" disabled><i class="fa-solid fa-download me-2"></i>Baixar arquivo</button>

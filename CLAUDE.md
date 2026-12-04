@@ -543,7 +543,16 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   (comparar pixel é mais fraco: páginas com dado aleatório ou hora variam sozinhas). O terceiro lote moveu os 5
   `<script>` com lógica própria (a home, os dois do gerador de CSV, o conversor CSV→JSON e o gerador de hash) para
   `<página>.js`, no mesmo ponto da página e com **o mesmo código, conferido linha a linha**: **53** violações,
-  `script-src-elem` zerou, e só restam os `style="…"` e o `eval` do AlaSQL. O `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
+  `script-src-elem` zerou, e só restam os `style="…"` e o `eval` do AlaSQL. O quarto lote converteu 43 dos `style="…"`
+  em classes (**10** violações): os estáticos do HTML por `assets/css/utilitarios.css` (`.u-mt-8`, `.u-w-0`… com
+  `!important`, para valer o mesmo que o atributo valia) e classes por página; os que o JavaScript escrevia por
+  `innerHTML` (`cnab400/ui.js`, `auth/callback`, query-builder, SQL playground e trilha de SQL) também. Cuidado: classe
+  de elemento cujo `style` o JS reescreve depois (largura, `display`) **não** leva `!important`. Prova: estilo
+  computado de 10.199 elementos em 26 páginas × 2 temas, 0 diferenças (a margem da home oscila sozinha, com ou sem a
+  mudança), e os pontos que só aparecem após uma ação foram conferidos por fluxo real (SQL playground) ou por injeção
+  do markup antigo × novo. **Os 10 que sobram não são descuido:** os dois modelos de carta (`modelo-carta-*`) geram
+  **conteúdo de e-mail**, que exige estilo em linha, e as duas telas de SQL têm o `eval` do AlaSQL — esses quatro
+  arquivos vão para um cabeçalho próprio no `vercel.json` e uma exceção declarada na catraca. O `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
   o **AlaSQL usa `eval`** (as duas telas de SQL precisam de `'unsafe-eval'`, então a política global não pode
   tê-lo e essas duas páginas levam cabeçalho próprio no `vercel.json`), e `style="…"` também vem do **JavaScript**
   (`innerHTML` com atributo de estilo, ex. `cnab400/ui.js`), não só do HTML — atribuir por `elemento.style.x = …`

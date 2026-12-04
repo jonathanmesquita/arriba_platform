@@ -1,10 +1,9 @@
 {
-  "total": 13,
+  "total": 10,
   "paginas": {
-    "tools/cobranca/cnab400/cnab400.html": 1,
     "tools/cobranca/modelo-carta-decoder/modelo-carta-builder.html": 2,
     "tools/cobranca/modelo-carta-decoder/modelo-carta-decoder.html": 2,
-    "tools/cobranca/sql-playground/sql-playground.html": 4,
-    "tools/cobranca/treinamento-sql/treinamento-sql.html": 4
+    "tools/cobranca/sql-playground/sql-playground.html": 3,
+    "tools/cobranca/treinamento-sql/treinamento-sql.html": 3
   }
 }

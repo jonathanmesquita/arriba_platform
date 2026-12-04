@@ -18,3 +18,5 @@
 .u-p-0{padding:0!important}
 .u-w-0{width:0%!important}
 .u-w-100{width:100%!important}
+.u-cor-ok{color:var(--ok)!important}
+.u-cor-perigo{color:var(--danger)!important}

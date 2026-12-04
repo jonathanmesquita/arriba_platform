@@ -123,3 +123,6 @@ table.preview-table tr:hover td { background: #fdf9f3; }
 .dica-campo-pequena { color:var(--muted); font-size:.78rem; margin:-8px 0 14px; }
 .dica-campo { color:var(--muted); font-size:.88rem; margin:-8px 0 14px; }
 .nota-suave { color:var(--muted); margin-top:10px; font-size:.88rem; }
+
+/* Antes eram style="…" montados pelo JavaScript (CSP); !important repete a precedência do estilo em linha */
+.regras-vazio { font-size:.8rem !important; color:var(--muted) !important; margin:0 !important; }

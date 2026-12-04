@@ -1,0 +1,29 @@
+{
+  "total": 102,
+  "paginas": {
+    "auth/callback/index.html": 1,
+    "index.html": 2,
+    "pages/admin/configurar-chat.html": 3,
+    "pages/admin/painel-api.html": 5,
+    "pages/aprender/index.html": 5,
+    "tools/cobranca/arriba-csv-generator/csv-template-generator.html": 3,
+    "tools/cobranca/cnab240/cnab240.html": 5,
+    "tools/cobranca/cnab400/cnab400.html": 4,
+    "tools/cobranca/massa-dados/massa-dados.html": 2,
+    "tools/cobranca/modelo-carta-decoder/modelo-carta-builder.html": 4,
+    "tools/cobranca/modelo-carta-decoder/modelo-carta-decoder.html": 4,
+    "tools/cobranca/query-builder/query-builder.html": 15,
+    "tools/cobranca/sql-playground/sql-playground.html": 8,
+    "tools/cobranca/treinamento-sql/treinamento-sql.html": 7,
+    "tools/dados/api-privada/api-privada.html": 3,
+    "tools/dados/base64-pdf/base64-pdf.html": 4,
+    "tools/dados/csv-to-json/csv-to-json.html": 4,
+    "tools/dados/csv-validator/csv-validator.html": 6,
+    "tools/dados/decodificador/decodificador.html": 3,
+    "tools/dados/editor-web/editor-web.html": 3,
+    "tools/dados/hash-generator/hash-generator.html": 4,
+    "tools/dados/json-validator/json_validator.html": 2,
+    "tools/rede/dns/dns.html": 1,
+    "tools/rede/meu-dispositivo/meu-dispositivo.html": 4
+  }
+}

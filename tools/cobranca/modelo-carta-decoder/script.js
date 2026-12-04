@@ -68,11 +68,11 @@ function buildDefaultTemplate(scroll = true) {
 <div style="font-family: Arial, sans-serif; font-size: ${fontSize}; color: #111;">
   ${logo ? `<p><img alt="Logo" src="${escapeAttributeLocal(logo)}" style="max-width: 180px; height: auto;" /></p>` : ""}
   <p>&nbsp;</p>
-  <p><strong>Neocob Soluções Financeiras</strong></p>
+  <p><strong>Empresa Exemplo Cobranças Ltda</strong></p>
   <div>
-    <div><strong>Rua Sete de Setembro, nº 1760, 6º andar, Bairro Centro, Blumenau/SC</strong></div>
-    <div><strong>Telefone: (47) 3237-2570</strong></div>
-    <div><span style="color: rgb(0, 0, 255);"><strong>www.neocob.com.br</strong></span></div>
+    <div><strong>Rua das Flores, nº 100, 2º andar, Bairro Centro, Cidade Exemplo/UF</strong></div>
+    <div><strong>Telefone: (00) 0000-0000</strong></div>
+    <div><span style="color: rgb(0, 0, 255);"><strong>www.exemplo.com.br</strong></span></div>
   </div>
   <p>&nbsp;</p>
   <p>

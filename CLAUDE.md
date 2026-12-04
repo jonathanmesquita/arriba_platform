@@ -524,7 +524,7 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   Editor Web herda a CSP da página. O plano está em `tasks/backlog.md`. Ferramenta nova já nasce
   sem script/estilo dentro do HTML, para não aumentar a conta. `SECURITY.md` diz o que está no escopo e
   como relatar; `.github/dependabot.yml` acompanha `scripts/`, os dois apps e as ações do CI — **não** a
-  CDN (Bootstrap, Font Awesome, AlaSQL, Quill, pinadas com SRI, mais o SheetJS no construtor de consultas): essas se trocam à mão, e o Bootstrap é **uma versão só em todas as páginas** (5.3.3 — a home ficou uma temporada em 5.3.0).
+  CDN (Bootstrap, Font Awesome, AlaSQL, Quill, pinadas com SRI, mais o SheetJS no construtor de consultas): essas se trocam à mão, e o Bootstrap é **uma versão só em todas as páginas** (hoje 5.3.9; a home já ficou uma temporada numa versão diferente das outras).
 - **Integridade de CDN (SRI)**: toda tag de `cdn.jsdelivr`/`cdnjs` tem `integrity` +
   `crossorigin`. Ao adicionar biblioteca de CDN, **gerar o hash junto** — sem ele,
   comprometimento do CDN executa JS arbitrário em todas as páginas. O hash sai do pacote npm

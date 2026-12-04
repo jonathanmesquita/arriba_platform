@@ -34,8 +34,8 @@
  *   máquina com o CDN bloqueado e só apareceram no GitHub. Por isso folha
  *   de estilo que falha derruba a conferência em vez de passar em silêncio.
  *   Para medir numa máquina assim, baixe os pacotes e aponte CDN_LOCAL:
- *     mkdir -p /tmp/cdn/bootstrap@5.3.3 && cd /tmp/cdn
- *     tar -xzf "$(npm pack bootstrap@5.3.3)" -C bootstrap@5.3.3 --strip-components=1
+ *     mkdir -p /tmp/cdn/bootstrap@5.3.9 && cd /tmp/cdn
+ *     tar -xzf "$(npm pack bootstrap@5.3.9)" -C bootstrap@5.3.9 --strip-components=1
  *     CDN_LOCAL=/tmp/cdn npm run contraste
  *   A pasta espelha o caminho depois de `cdn.jsdelivr.net/npm/`.
  *

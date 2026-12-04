@@ -1,0 +1,22 @@
+/* Utilitários de espaçamento e tamanho, no lugar de style="…" em linha (a CSP não deixa estilo em atributo).
+   `!important` de propósito: o style em linha vencia qualquer regra de classe, e estas classes têm de vencer do mesmo jeito.
+   Só o que a página precisa; nome = propriedade + valor em px (u-mt-12 = margin-top:12px). Valor novo entra aqui, não em style="…". */
+.u-cor-suave{color:var(--muted)!important}
+.u-m-0{margin:0!important}
+.u-mb-0{margin-bottom:0!important}
+.u-mb-14{margin-bottom:14px!important}
+.u-mb-16{margin-bottom:16px!important}
+.u-mb-6{margin-bottom:6px!important}
+.u-mt-0{margin-top:0!important}
+.u-mt-10{margin-top:10px!important}
+.u-mt-12{margin-top:12px!important}
+.u-mt-14{margin-top:14px!important}
+.u-mt-16{margin-top:16px!important}
+.u-mt-18{margin-top:18px!important}
+.u-mt-6{margin-top:6px!important}
+.u-mt-8{margin-top:8px!important}
+.u-p-0{padding:0!important}
+.u-w-0{width:0%!important}
+.u-w-100{width:100%!important}
+.u-cor-ok{color:var(--ok)!important}
+.u-cor-perigo{color:var(--danger)!important}

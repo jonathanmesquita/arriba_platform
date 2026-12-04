@@ -141,15 +141,15 @@ function renderLicao(licao) {
 
     ${licao.conceitos.map((c) => `
       <section class="panel card-section">
-        <h3 style="font-size:1.15rem;font-weight:800;margin:0 0 10px">${escapeHtml(c.titulo)}</h3>
+        <h3 class="licao-subtitulo-conceito">${escapeHtml(c.titulo)}</h3>
         <pre class="code-block">${escapeHtml(c.codigo)}</pre>
-        <p style="color:var(--muted);margin-top:10px;line-height:1.55">${escapeHtml(c.explicacao)}</p>
+        <p class="licao-explicacao">${escapeHtml(c.explicacao)}</p>
       </section>
     `).join("")}
 
     <section class="panel card-section">
-      <h3 style="font-size:1.15rem;font-weight:800;margin:0 0 6px">🧪 Try it yourself</h3>
-      <p style="color:var(--muted);margin:0 0 12px">${escapeHtml(licao.tryIt.descricao)}</p>
+      <h3 class="licao-subtitulo-tryit">🧪 Try it yourself</h3>
+      <p class="licao-descricao-tryit">${escapeHtml(licao.tryIt.descricao)}</p>
       <div class="tryit-grid">
         <div class="tryit-main">
           <textarea class="sql-editor" id="sqlEditor">${escapeHtml(licao.tryIt.query)}</textarea>
@@ -172,7 +172,7 @@ function renderLicao(licao) {
 
     ${licao.quiz.length ? `
       <section class="panel card-section">
-        <h3 style="font-size:1.15rem;font-weight:800;margin:0 0 12px">📋 Quiz</h3>
+        <h3 class="licao-subtitulo">📋 Quiz</h3>
         <div id="quizArea">${licao.quiz.map((q, i) => renderQuizItem(q, i)).join("")}</div>
         <div class="actions">
           <button type="button" class="btn-arriba btn-dark-arriba" id="btnCorrigirQuiz">Corrigir quiz</button>
@@ -183,7 +183,7 @@ function renderLicao(licao) {
 
     ${licao.exercicios.length ? `
       <section class="panel card-section">
-        <h3 style="font-size:1.15rem;font-weight:800;margin:0 0 12px">✍️ Exercícios</h3>
+        <h3 class="licao-subtitulo">✍️ Exercícios</h3>
         ${licao.exercicios.map((ex, i) => `
           <div class="exercicio-item">
             <p class="enunciado">${i + 1}. ${escapeHtml(ex.enunciado)}</p>
@@ -191,7 +191,7 @@ function renderLicao(licao) {
               <summary>Ver solução</summary>
               <pre class="code-block">${escapeHtml(ex.solucao)}</pre>
             </details>
-            <button type="button" class="btn-arriba btn-light-arriba btn-testar-solucao" data-solucao="${escapeHtml(ex.solucao)}" style="margin-top:8px">
+            <button type="button" class="btn-arriba btn-light-arriba btn-testar-solucao u-mt-8" data-solucao="${escapeHtml(ex.solucao)}">
               <i class="fa-solid fa-flask me-2"></i>Testar no sandbox
             </button>
           </div>

@@ -20,6 +20,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
   <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/utilitarios.css" />
 
   <link rel="stylesheet" href="csv-validator.css" />
 </head>
@@ -72,7 +73,7 @@
       <select class="form-select" id="layoutSelect" disabled>
         <option value="">Selecione o layout…</option>
       </select>
-      <label class="opcao" style="margin-top:10px">
+      <label class="opcao u-mt-10">
         <input type="radio" name="modoSchema" value="personalizado">
         <span>Schema personalizado<small>Monta as regras a partir do cabeçalho do seu arquivo.</small></span>
       </label>
@@ -123,8 +124,8 @@
         <section class="panel card-section">
           <h2>2. Resumo</h2>
           <div class="summary-grid" id="resumo"></div>
-          <div id="problemasEstrutura" class="hidden" style="margin-top:18px"></div>
-          <div id="cabecalhoLayout" class="hidden" style="margin-top:18px"></div>
+          <div id="problemasEstrutura" class="hidden u-mt-18"></div>
+          <div id="cabecalhoLayout" class="hidden u-mt-18"></div>
           <div class="actions">
             <button type="button" class="btn-arriba btn-dark-arriba" id="btnBaixarRelatorio">
               <i class="fa-solid fa-file-arrow-down me-2"></i>Baixar relatório de erros

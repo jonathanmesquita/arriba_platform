@@ -1,24 +1,9 @@
 {
-  "total": 53,
+  "total": 10,
   "paginas": {
-    "pages/admin/configurar-chat.html": 1,
-    "pages/admin/painel-api.html": 3,
-    "pages/aprender/index.html": 3,
-    "tools/cobranca/arriba-csv-generator/docs/layout-padrao.html": 1,
-    "tools/cobranca/cnab240/cnab240.html": 3,
-    "tools/cobranca/cnab400/cnab400.html": 1,
     "tools/cobranca/modelo-carta-decoder/modelo-carta-builder.html": 2,
     "tools/cobranca/modelo-carta-decoder/modelo-carta-decoder.html": 2,
-    "tools/cobranca/query-builder/query-builder.html": 13,
-    "tools/cobranca/sql-playground/sql-playground.html": 6,
-    "tools/cobranca/treinamento-sql/treinamento-sql.html": 5,
-    "tools/dados/api-privada/api-privada.html": 1,
-    "tools/dados/base64-pdf/base64-pdf.html": 2,
-    "tools/dados/csv-to-json/csv-to-json.html": 1,
-    "tools/dados/csv-validator/csv-validator.html": 3,
-    "tools/dados/decodificador/decodificador.html": 1,
-    "tools/dados/editor-web/editor-web.html": 1,
-    "tools/dados/hash-generator/hash-generator.html": 1,
-    "tools/rede/meu-dispositivo/meu-dispositivo.html": 3
+    "tools/cobranca/sql-playground/sql-playground.html": 3,
+    "tools/cobranca/treinamento-sql/treinamento-sql.html": 3
   }
 }

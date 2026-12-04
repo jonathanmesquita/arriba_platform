@@ -79,3 +79,6 @@ textarea.form-control {
   .meta-grid { grid-template-columns: 1fr; }
   .pdf-frame { height: 460px; }
 }
+
+/* Antes eram style="…" em linha (CSP) */
+.texto-soltar { margin:8px 0 2px; }

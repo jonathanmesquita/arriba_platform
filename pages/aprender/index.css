@@ -115,3 +115,6 @@ pre.code-block {
   .progresso-grid { grid-template-columns: 1fr; }
   .topico { grid-template-columns: 1fr; }
 }
+
+/* Antes eram style="…" em linha (CSP) */
+.progresso-vazio { margin-top:16px; display:none; }

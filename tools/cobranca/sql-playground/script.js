@@ -204,7 +204,7 @@ function rodarDoEditor() {
     document.getElementById("btnExportarCsv").disabled = linhas.length === 0;
     resultadoEl.innerHTML = `
       ${renderResultTable(linhas)}
-      <div class="sql-result-meta" style="margin-top:8px">Tempo de execução: ${duracaoMs} ms</div>
+      <div class="sql-result-meta u-mt-8">Tempo de execução: ${duracaoMs} ms</div>
     `;
   }
 
@@ -239,7 +239,7 @@ function renderSalvas() {
     .map((c) => `
       <div class="lista-item">
         <div class="meta">
-          <strong style="color:var(--ink);font-size:.88rem">${escapeHtml(c.nome)}</strong>
+          <strong class="consulta-nome">${escapeHtml(c.nome)}</strong>
           <span>salva em ${formatarData(c.atualizadoEm)}</span>
         </div>
         <pre>${escapeHtml(c.sql)}</pre>
@@ -292,7 +292,7 @@ function renderHistorico() {
         <span>· ${h.duracaoMs} ms</span>
       </div>
       <pre>${escapeHtml(h.sql)}</pre>
-      ${h.erro ? `<div class="meta" style="color:var(--danger)">${escapeHtml(h.erro)}</div>` : ""}
+      ${h.erro ? `<div class="meta u-cor-perigo">${escapeHtml(h.erro)}</div>` : ""}
       <div class="row-actions">
         <button type="button" class="mini-btn" data-reexecutar="${escapeHtml(h.id)}">Reexecutar</button>
       </div>
@@ -326,8 +326,8 @@ function renderStats() {
   const stats = getEstatisticas(TOOL_ID);
   document.getElementById("statsGrid").innerHTML = `
     <div class="stat-item"><strong>${stats.execucoes}</strong><span>Execuções</span></div>
-    <div class="stat-item"><strong style="color:var(--ok)">${stats.sucessos}</strong><span>Sucessos</span></div>
-    <div class="stat-item"><strong style="color:var(--danger)">${stats.erros}</strong><span>Erros</span></div>
+    <div class="stat-item"><strong class="u-cor-ok">${stats.sucessos}</strong><span>Sucessos</span></div>
+    <div class="stat-item"><strong class="u-cor-perigo">${stats.erros}</strong><span>Erros</span></div>
     <div class="stat-item"><strong>${stats.taxaSucesso}%</strong><span>Taxa de acerto</span></div>
     <div class="stat-item"><strong>${stats.duracaoMediaMs} ms</strong><span>Tempo médio</span></div>
     <div class="stat-item"><strong>${stats.totalSalvas}</strong><span>Consultas salvas</span></div>

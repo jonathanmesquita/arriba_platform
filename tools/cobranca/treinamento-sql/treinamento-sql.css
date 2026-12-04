@@ -154,3 +154,10 @@ details.solucao pre { margin-top: 8px; }
   .layout { grid-template-columns: 1fr; }
   .sidebar { position: static; max-height: none; }
 }
+
+/* Antes eram style="…" montados pelo JavaScript (CSP); !important repete a precedência do estilo em linha */
+.licao-subtitulo { font-size:1.15rem !important; font-weight:800 !important; margin:0 0 12px !important; }
+.licao-subtitulo-conceito { font-size:1.15rem !important; font-weight:800 !important; margin:0 0 10px !important; }
+.licao-subtitulo-tryit { font-size:1.15rem !important; font-weight:800 !important; margin:0 0 6px !important; }
+.licao-explicacao { color:var(--muted) !important; margin-top:10px !important; line-height:1.55 !important; }
+.licao-descricao-tryit { color:var(--muted) !important; margin:0 0 12px !important; }

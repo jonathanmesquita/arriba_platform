@@ -308,7 +308,7 @@ function renderToken(dados, claims) {
     <p class="hint">Resposta do endpoint de token (tokens truncados de propósito — não copie token para lugar nenhum):</p>
     <pre class="bloco">${escHtml(JSON.stringify(resumo, null, 2))}</pre>
     ${claims ? `
-      <p class="hint" style="margin-top:14px">Claims do <code>id_token</code> — <strong>assinatura não verificada</strong>, só decodificada:</p>
+      <p class="hint u-mt-14">Claims do <code>id_token</code> — <strong>assinatura não verificada</strong>, só decodificada:</p>
       <pre class="bloco">${escHtml(JSON.stringify(claims, null, 2))}</pre>` : ""}`;
 }
 

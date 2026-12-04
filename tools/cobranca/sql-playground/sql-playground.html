@@ -20,6 +20,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
   <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/utilitarios.css" />
 
   <link rel="stylesheet" href="sql-playground.css" />
 </head>
@@ -86,7 +87,7 @@
       <section class="panel card-section">
         <h3>Histórico de execuções</h3>
         <p class="hint">As últimas 50 execuções deste navegador, com resultado e tempo.</p>
-        <div class="actions" style="margin-top:0;margin-bottom:14px">
+        <div class="actions u-mt-0 u-mb-14">
           <button type="button" class="btn-arriba btn-light-arriba" id="btnLimparHistorico">Limpar histórico</button>
         </div>
         <div id="listaHistorico"></div>
@@ -96,7 +97,7 @@
         <h3>Estatísticas de uso</h3>
         <div class="stats-grid" id="statsGrid"></div>
         <div class="cmd-list" id="cmdList"></div>
-        <div class="sim-nota" style="margin-top:14px">
+        <div class="sim-nota u-mt-14">
           ℹ️ Tudo aqui é gravado apenas no <code>localStorage</code> deste navegador — não há backend, conta de
           usuário nem envio de dados. Limpar os dados do site apaga histórico e consultas salvas.
         </div>

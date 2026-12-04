@@ -13,77 +13,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" />
   <link rel="stylesheet" href="../../assets/css/tokens.css" />
 
-  <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
-    body {
-      margin: 0; background: var(--bg); color: var(--ink);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    .topbar {
-      min-height: 64px; background: var(--surface); border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; gap: 22px; padding: 0 28px;
-    }
-    .brand { color: var(--red); font-size: 1.35rem; font-weight: 900; text-decoration: none; letter-spacing: -.04em; }
-    .back-link { color: var(--ink); font-weight: 800; text-decoration: none; font-size: .95rem; }
-
-    .hero {
-      background: linear-gradient(90deg, var(--bg) 0%, var(--surface) 100%);
-      border-bottom: 1px solid var(--line); padding: 34px 0 24px;
-    }
-    .container-page { width: min(1100px, calc(100% - 44px)); margin-inline: auto; }
-    .kicker { color: var(--rw-red-ink); text-transform: uppercase; letter-spacing: .18em; font-weight: 900; font-size: .76rem; display: inline-block; margin-bottom: 10px; }
-    h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1; letter-spacing: -.05em; font-weight: 300; margin: 0 0 12px; }
-    .hero p { color: var(--muted); font-size: .98rem; line-height: 1.6; max-width: 760px; margin: 0; }
-
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-    .card-section { padding: 20px; margin-bottom: 16px; }
-    .card-section h2 { font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 14px; }
-    .section { padding: 22px 0 50px; }
-    .hidden { display: none !important; }
-
-    label { display: block; font-size: .7rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 0 4px; }
-    input, select {
-      width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line);
-      border-radius: 6px; background: var(--surface); color: var(--ink); font-size: .9rem;
-    }
-    .hint { color: var(--muted); font-size: .78rem; margin: 5px 0 0; line-height: 1.45; }
-
-    .btn-arriba {
-      min-height: 42px; border-radius: 5px; border: 1px solid transparent; padding: 9px 16px;
-      font-weight: 900; cursor: pointer; font-size: .9rem; display: inline-flex; align-items: center; gap: 8px;
-    }
-    .btn-red-arriba { background: var(--red); color: var(--rw-on-primary); }
-    .btn-red-arriba:hover { background: var(--rw-red-ink); }
-    .btn-light-arriba { background: var(--surface-soft); color: var(--ink); border-color: var(--line); }
-    .btn-outline-arriba { background: transparent; border: 1px solid var(--dark); color: var(--ink); }
-    .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
-
-    .estado { border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; font-size: .92rem; line-height: 1.55; }
-    .estado.ok { border-left: 4px solid var(--ok); background: #eef8f2; color: #2c5545; }
-    .estado.erro { border-left: 4px solid var(--danger); background: #fdeeec; color: #7a2b20; }
-    .estado.aviso { border-left: 4px solid var(--gold); background: rgb(from var(--gold) r g b / .14); color: var(--rw-olive-ink); }
-    .estado strong { display: block; margin-bottom: 4px; }
-
-    pre.bloco {
-      background: #101010; color: #e8e8e8; border-radius: 8px; padding: 14px;
-      font-family: Consolas, Monaco, monospace; font-size: .78rem; line-height: 1.5;
-      overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 900; }
-    td.chave { font-family: Consolas, Monaco, monospace; font-weight: 700; white-space: nowrap; }
-    td.valor { font-family: Consolas, Monaco, monospace; word-break: break-all; }
-
-    .nota {
-      border-left: 4px solid var(--gold); background: rgb(from var(--gold) r g b / .14); padding: 12px 14px;
-      border-radius: 7px; font-size: .85rem; color: var(--rw-olive-ink); line-height: 1.55; margin-top: 18px;
-    }
-    .vazio { color: var(--muted); font-size: .88rem; margin: 0; }
-  </style>
+  <link rel="stylesheet" href="index.css" />
 </head>
 
 <body>

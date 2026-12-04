@@ -1,0 +1,1003 @@
+/* Estilos próprios de index.html. Ficam em arquivo (e não num <style> dentro do HTML) por causa da CSP. */
+body.rw-body {
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.portfolio-shell {
+    min-height: 100vh;
+}
+
+.enterprise-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1060;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+
+.enterprise-topbar-inner {
+    display: grid;
+    grid-template-columns: auto auto minmax(220px, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    min-height: 72px;
+    padding: 0 28px;
+}
+
+.enterprise-brand {
+    color: var(--rw-red-ink);
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.06em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.enterprise-brand small {
+    color: var(--ink);
+    display: block;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    margin-top: -6px;
+    text-transform: uppercase;
+}
+
+.enterprise-search {
+    width: 100%;
+    max-width: 840px;
+    height: 48px;
+    border: 1px solid #cfc8c1;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+    text-align: left;
+}
+
+.enterprise-search:hover,
+.enterprise-search:focus-within {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgb(from var(--red) r g b / .12);
+}
+
+.enterprise-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    /* A topbar e a caixa de busca sao brancas nos dois temas (regra
+       acima), entao a cor do texto aqui e fixa - usar var(--ink)
+       deixaria o texto claro sobre branco no modo escuro. */
+    color: #2b2724;
+    font-size: .95rem;
+    font-family: inherit;
+}
+
+.enterprise-search input::placeholder {
+    color: #6d6863;
+}
+
+.enterprise-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.enterprise-icon-btn,
+.enterprise-flag-btn {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+}
+
+.enterprise-icon-btn:hover,
+.enterprise-flag-btn:hover {
+    background: rgba(0, 0, 0, .06);
+}
+
+.enterprise-nav {
+    background: var(--dark);
+    color: #fff;
+}
+
+.enterprise-nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    overflow-x: auto;
+    padding: 0 28px;
+}
+
+.enterprise-nav a,
+.enterprise-nav button {
+    min-height: 54px;
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.enterprise-nav a:hover,
+.enterprise-nav a.active,
+.enterprise-nav button:hover {
+    border-bottom-color: var(--rw-accent-teal);
+}
+
+.category-band {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 26px 0 24px;
+}
+
+/* Faixa de categorias: 8 colunas = 4 tiles por grupo, UMA linha so.
+   E o limite do layout (mesma ideia da faixa da Oracle que serviu de
+   referencia) - se entrar um tile novo aqui, outro precisa sair, senao
+   a grade quebra numa segunda linha e o alinhamento com os titulos
+   "Infraestrutura"/"Aplicacoes" se perde. Ferramenta nova entra no
+   mega-menu e na busca (navigation-v2.js), nao obrigatoriamente aqui. */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(100px, 1fr));
+    gap: 16px;
+}
+
+.category-group-title {
+    grid-row: 1;
+    color: var(--muted);
+    font-size: 1.25rem;
+    font-weight: 400;
+    margin: 0 0 4px;
+}
+
+.category-group-title--infra { grid-column: 1 / 5; }
+.category-group-title--apps { grid-column: 5 / 9; }
+
+@media (max-width: 1100px) {
+    .category-group-title--infra,
+    .category-group-title--apps {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+}
+
+.category-tile {
+    min-height: 118px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 800;
+    box-shadow: none;
+    transition: border-color .18s ease, background-color .18s ease;
+}
+
+.category-tile:hover {
+    color: var(--ink);
+    border-color: var(--red);
+    transform: translateY(-3px);
+}
+
+.portfolio-hero {
+    --hero-accent: var(--rw-accent-teal);
+    --hero-deep: var(--rw-deep-2);
+    --hero-bg-image: url("assets/img/capas-wallpaper-menus/arriba-hero-bg.webp");
+    position: relative;
+    background: var(--rw-deep-2);
+    color: #fff;
+    overflow: hidden;
+    padding: clamp(58px, 7vw, 92px) 0 clamp(118px, 8vw, 136px);
+    isolation: isolate;
+    transition: background-color .45s ease;
+}
+
+.portfolio-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+        /* Quase opaco a esquerda (onde fica o texto do hero) e leve a
+           direita, para a arte de fundo aparecer sem afogar. O veu e
+           terroso, nao azul: a arte de fundo e fria e, sem isso, a
+           faixa do hero briga com a areia do resto da pagina. */
+        linear-gradient(90deg, rgba(30, 23, 19, .96) 0%, rgba(36, 28, 23, .86) 42%, rgba(36, 28, 23, .42) 100%),
+        var(--hero-bg-image) center/cover no-repeat;
+    /* Puxa a arte para o lado quente sem trocar o arquivo. */
+    background-blend-mode: normal, luminosity;
+    transform: scale(1.02);
+    transition: opacity .45s ease, transform 8s ease;
+}
+
+.portfolio-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 160px;
+    z-index: -1;
+    background: linear-gradient(0deg, rgba(0, 0, 0, .32), transparent);
+    pointer-events: none;
+}
+
+.portfolio-hero.is-changing::before {
+    opacity: .72;
+    transform: scale(1.04);
+}
+
+.portfolio-hero .rw-container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Sobre faixa escura o acento é a mostarda; sobre o creme, o tom
+   de texto (declarado acima). */
+.portfolio-hero .hero-eyebrow,
+.architecture-board .hero-eyebrow { color: var(--hero-accent, var(--rw-accent)); }
+
+.portfolio-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(430px, 1.1fr);
+    align-items: center;
+    gap: 54px;
+}
+
+.hero-eyebrow {
+    /* Mostarda só sobre a faixa escura (7,73); sobre o creme ela dá
+       2,09 e reprova — por isso o padrão aqui é o tom de texto. */
+    color: var(--rw-red-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .75rem;
+    font-weight: 900;
+    letter-spacing: .14em;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+}
+
+.hero-eyebrow::before {
+    content: "";
+    width: 34px;
+    height: 2px;
+    background: var(--gold);
+}
+
+.portfolio-hero h1 {
+    max-width: 720px;
+    font-size: clamp(2.45rem, 5vw, 5.2rem);
+    font-weight: 300;
+    line-height: 1.02;
+    margin-bottom: 24px;
+}
+
+.portfolio-hero p {
+    max-width: 690px;
+    color: rgba(255, 255, 255, .88);
+    font-size: 1.08rem;
+    line-height: 1.75;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.enterprise-btn {
+    /* <button> tem fundo e borda próprios do navegador; sem zerar
+       aqui, a mesma classe fica cinza em botão e transparente em
+       link. */
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    min-height: 46px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 22px;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.enterprise-btn-primary {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.enterprise-btn-primary:hover {
+    color: var(--ink);
+    background: var(--rw-tint);
+}
+
+.enterprise-btn-secondary {
+    border: 1px solid rgba(255, 255, 255, .7);
+    color: #fff;
+}
+
+.enterprise-btn-secondary:hover {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+}
+
+/* Vitrine com três peças sobrepostas: o painel em cima, o cartão da
+   pergunta embaixo à esquerda e o cartão de capa à direita. A capa
+   fica numa FAIXA PRÓPRIA, entre o selo "AI" e o cartão da pergunta:
+   a vitrine tem ~620 px e os dois cartões lado a lado pediriam 740,
+   então quando os dois ficavam no rodapé a capa cobria a pergunta.
+   Altura e posição andam juntas (--vitrine-altura, --capa-base). */
+.ai-showcase {
+    --vitrine-altura: 560px;
+    --capa-base: 190px;   /* acima do cartão da pergunta (~160 px + folga) */
+    position: relative;
+    min-height: var(--vitrine-altura);
+    cursor: pointer;
+    outline: none;
+}
+
+.ai-showcase:focus-visible {
+    border-radius: 14px;
+    box-shadow: 0 0 0 4px rgba(115, 201, 199, .34);
+}
+
+.dashboard-panel {
+    background: #f7f2ed;
+    color: #2d2926;
+    border-radius: 8px;
+    box-shadow: 0 34px 90px rgba(0, 0, 0, .45);
+    margin-left: auto;
+    max-width: 620px;
+    overflow: hidden;
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #ddd2ca;
+    padding: 20px 24px 12px;
+}
+
+.dashboard-header strong {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+}
+
+.dashboard-chart {
+    height: 242px;
+    margin: 0 24px 24px;
+    border-left: 1px solid #d8d0ca;
+    border-bottom: 1px solid #d8d0ca;
+    background:
+        linear-gradient(180deg, transparent 24%, rgba(0, 0, 0, .05) 24% 25%, transparent 25% 49%, rgba(0, 0, 0, .05) 49% 50%, transparent 50% 74%, rgba(0, 0, 0, .05) 74% 75%, transparent 75%),
+        linear-gradient(90deg, rgba(115, 201, 199, .4) 0 8%, rgba(115, 201, 199, .52) 8% 22%, rgb(from var(--red) r g b / .14) 22% 44%, rgba(115, 201, 199, .3) 44% 63%, rgb(from var(--red) r g b / .16) 63% 82%, rgba(115, 201, 199, .5) 82% 100%);
+    clip-path: polygon(0 70%, 8% 24%, 18% 16%, 27% 28%, 36% 74%, 48% 78%, 62% 65%, 73% 72%, 84% 55%, 94% 32%, 100% 28%, 100% 100%, 0 100%);
+}
+
+.ai-badge {
+    position: absolute;
+    right: 16px;
+    top: 78px;
+    width: 88px;
+    height: 88px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #73c9c7, var(--red));
+    box-shadow: 0 24px 54px rgba(0, 0, 0, .32);
+    color: #fff;
+    font-size: 2.4rem;
+    font-weight: 900;
+}
+
+.assistant-card {
+    position: absolute;
+    left: 12px;
+    bottom: 14px;
+    width: min(440px, 88%);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .92);
+    color: #2d2926;
+    box-shadow: 0 24px 58px rgba(0, 0, 0, .24);
+    overflow: hidden;
+}
+
+.assistant-question {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    background: rgba(231, 184, 91, .38);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.assistant-question img {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--surface);
+    border: 3px solid #fff;
+}
+
+.assistant-search {
+    display: grid;
+    grid-template-columns: 1fr 54px 74px;
+    min-height: 58px;
+    border-top: 1px solid rgba(0, 0, 0, .08);
+}
+
+.assistant-search span,
+.assistant-search button {
+    border: 0;
+    border-right: 1px solid rgba(0, 0, 0, .08);
+    background: var(--surface);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+}
+
+.assistant-search button:last-child {
+    justify-content: center;
+    background: var(--red);
+    color: var(--rw-on-primary);
+    font-size: 1.5rem;
+}
+
+.hero-cover-card {
+    position: absolute;
+    right: 0;
+    bottom: var(--capa-base);
+    width: min(300px, 42vw);
+    min-height: 182px;
+    border: 1px solid rgba(255, 255, 255, .26);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .9);
+    color: #211f1d;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .34);
+    overflow: hidden;
+    transform: translateZ(0);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.hero-cover-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 34px 86px rgba(0, 0, 0, .42);
+}
+
+.hero-cover-card img {
+    width: 100%;
+    height: 118px;
+    object-fit: cover;
+    background: #f4eee9;
+    display: block;
+}
+
+.hero-cover-card.is-logo img {
+    object-fit: contain;
+    padding: 24px;
+}
+
+.hero-cover-card span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    font-weight: 900;
+}
+
+.hero-cover-card span::after {
+    content: "\f061";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    color: var(--hero-accent);
+}
+
+.hero-carousel-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    z-index: 4;
+    width: min(940px, calc(100% - 42px));
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: auto minmax(160px, 1fr) auto;
+    gap: 18px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 8px;
+    background: rgba(22, 25, 29, .72);
+    backdrop-filter: blur(16px);
+}
+
+.hero-carousel-copy {
+    color: rgba(255, 255, 255, .88);
+    font-size: .92rem;
+    font-weight: 800;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hero-carousel-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-carousel-btn {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    display: inline-grid;
+    place-items: center;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.hero-carousel-btn:hover,
+.hero-carousel-btn:focus-visible {
+    background: rgba(255, 255, 255, .18);
+    border-color: rgba(255, 255, 255, .7);
+    transform: translateY(-1px);
+}
+
+.hero-carousel-toggle {
+    min-width: 42px;
+}
+
+.hero-carousel-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.hero-carousel-dot {
+    width: 54px;
+    height: 7px;
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    padding: 0;
+    overflow: hidden;
+}
+
+.hero-carousel-dot::before {
+    content: "";
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--surface);
+    transition: width .25s ease;
+}
+
+.hero-carousel-dot[aria-current="true"] {
+    border-color: #fff;
+    background: rgba(255, 255, 255, .24);
+}
+
+.hero-carousel-dot[aria-current="true"]::before {
+    width: 100%;
+}
+
+.section-wrap {
+    padding: 74px 0;
+}
+
+.section-heading {
+    max-width: 850px;
+    margin-bottom: 30px;
+}
+
+.section-heading span {
+    color: var(--rw-red-ink);
+    display: inline-block;
+    font-size: .76rem;
+    font-weight: 900;
+    letter-spacing: .14em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.section-heading h2 {
+    font-size: clamp(2rem, 3.2vw, 3.4rem);
+    font-weight: 300;
+    letter-spacing: 0;
+    line-height: 1.12;
+    margin-bottom: 14px;
+    text-transform: none;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 1.02rem;
+    line-height: 1.75;
+}
+
+.portfolio-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.portfolio-card {
+    min-height: 250px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 24px;
+    text-decoration: none;
+    box-shadow: none;
+    transition: border-color .18s ease, background-color .18s ease;
+}
+
+.portfolio-card:hover {
+    color: var(--ink);
+    border-color: var(--red);
+    transform: translateY(-4px);
+}
+
+.portfolio-card i {
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    background: #f0ebe5;
+    color: var(--rw-red-ink);
+    display: grid;
+    place-items: center;
+    margin-bottom: 20px;
+}
+
+.portfolio-card span {
+    color: var(--rw-red-ink);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.portfolio-card h3 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    margin: 10px 0 12px;
+    text-transform: none;
+}
+
+.portfolio-card p {
+    color: var(--muted);
+    line-height: 1.65;
+    margin: 0;
+}
+
+.case-band {
+    background: var(--rw-surface-2);
+}
+
+.case-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(420px, 1.1fr);
+    gap: 42px;
+    align-items: stretch;
+}
+
+.case-copy {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 34px;
+    border: 1px solid var(--line);
+}
+
+.case-copy h2 {
+    font-size: clamp(2rem, 3.3vw, 3.35rem);
+    font-weight: 300;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.case-copy p {
+    color: var(--muted);
+    line-height: 1.75;
+}
+
+.metric-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.metric-list div {
+    border-left: 4px solid var(--red);
+    padding-left: 14px;
+}
+
+.metric-list strong {
+    display: block;
+    font-size: 1.35rem;
+}
+
+.architecture-board {
+    position: relative;
+    border-radius: 8px;
+    background: #16332b;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, .07) 0, transparent 46%),
+        radial-gradient(circle at 88% 82%, rgba(255, 255, 255, .06) 0, transparent 50%);
+    color: #fff;
+    padding: 30px;
+    overflow: hidden;
+}
+
+.architecture-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.architecture-node {
+    min-height: 104px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .08);
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    padding: 18px;
+}
+
+.architecture-node small {
+    color: rgba(255, 255, 255, .7);
+}
+
+.region-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.region-grid h6 {
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+.region-grid a {
+    color: var(--rw-red-ink);
+    display: block;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-decoration: none;
+}
+
+/* Rodapé (nov/2026). Sem "versão" e sem "Atualizado em": o site não tem
+   build, então esses textos teriam de ser trocados à mão e um dia
+   mentiriam. O link do GitHub mostra a data do último commit, sempre
+   certa. Sem links de cookie ou de anúncio: o site não usa nenhum dos
+   dois — conferido no código. */
+.enterprise-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 28px 0 22px;
+}
+
+.enterprise-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 40px;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.enterprise-footer-about { max-width: 560px; }
+
+.enterprise-footer-about strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ink);
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+.enterprise-footer-about p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.5;
+}
+
+.enterprise-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+}
+
+/* Link sem cor declarada caía no azul padrão do navegador. */
+.enterprise-footer-links a {
+    color: var(--rw-red-ink);
+    font-size: .92rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.enterprise-footer-links a:hover { color: var(--ink); }
+
+.enterprise-footer-copy {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.enterprise-footer-copy a {
+    color: var(--rw-red-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.enterprise-footer-copy a:hover { color: var(--ink); }
+
+.enterprise-footer-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+    .category-grid,
+    .portfolio-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .portfolio-hero-grid,
+    .case-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-cover-card {
+        right: 18px;
+        width: min(280px, 52vw);
+    }
+}
+
+@media (max-width: 720px) {
+    .enterprise-topbar-inner {
+        grid-template-columns: auto 1fr auto;
+        padding: 0 14px;
+    }
+
+    .enterprise-search {
+        grid-column: 1 / -1;
+        order: 2;
+        max-width: none;
+        margin-bottom: 12px;
+    }
+
+    .enterprise-topbar-inner {
+        min-height: 124px;
+    }
+
+    .enterprise-actions {
+        gap: 2px;
+    }
+
+    .category-grid,
+    .portfolio-card-grid,
+    .region-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .portfolio-hero-grid {
+        gap: 32px;
+    }
+
+    .portfolio-hero {
+        padding-bottom: 42px;
+    }
+
+    .dashboard-panel {
+        max-width: 100%;
+    }
+
+    .ai-badge {
+        right: 8px;
+        width: 70px;
+        height: 70px;
+        font-size: 1.9rem;
+    }
+
+    .assistant-card {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        width: 100%;
+        margin-top: 16px;
+    }
+
+    .hero-cover-card {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: 100%;
+        margin-top: 16px;
+    }
+
+    .hero-cover-card img {
+        height: 150px;
+    }
+
+    .hero-carousel-controls {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        width: calc(100% - 28px);
+        transform: none;
+        margin: 22px auto 0;
+        grid-template-columns: 1fr;
+        justify-items: stretch;
+        gap: 12px;
+    }
+
+    .hero-carousel-copy {
+        text-align: center;
+        white-space: normal;
+    }
+
+    .hero-carousel-nav {
+        justify-content: center;
+    }
+
+    .hero-carousel-dot {
+        width: 38px;
+    }
+
+    .architecture-row {
+        grid-template-columns: 1fr;
+    }
+
+    .architecture-row > span {
+        display: none;
+    }
+}

@@ -119,3 +119,9 @@ jobs:
       - name: CSP (catraca - nenhuma página piora a linha de base)
         working-directory: scripts
         run: npm run csp
+      - name: CSP aplicada (a política do vercel.json, bloqueando de verdade, nas telas com exceção e nos estados dinâmicos)
+        working-directory: scripts
+        run: npm run csp:aplicada
+      - name: CSP, controle negativo (sem as exceções as telas excepcionais têm de falhar)
+        working-directory: scripts
+        run: npm run csp:controle

@@ -1,9 +1,4 @@
 {
-  "total": 10,
-  "paginas": {
-    "tools/cobranca/modelo-carta-decoder/modelo-carta-builder.html": 2,
-    "tools/cobranca/modelo-carta-decoder/modelo-carta-decoder.html": 2,
-    "tools/cobranca/sql-playground/sql-playground.html": 3,
-    "tools/cobranca/treinamento-sql/treinamento-sql.html": 3
-  }
+  "total": 0,
+  "paginas": {}
 }

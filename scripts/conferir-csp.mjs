@@ -27,7 +27,9 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const BASELINE = join(RAIZ, "scripts", "csp-baseline.json");
-const IGNORAR = new Set([".git", "node_modules", "apps", "scripts", "docs", ".claude", ".github", "tasks"]);
+/* Pastas que não são páginas do site. `docs` só vale na RAIZ (as imagens do README): `pages/docs/` e
+   `tools/…/docs/` são páginas do site e já ficaram de fora da medição por engano. */
+const IGNORAR = new Set([".git", "node_modules", "apps", "scripts", ".claude", ".github", "tasks"]);
 const DETALHE = process.argv.includes("--detalhe");
 const ATUALIZAR = process.argv.includes("--atualizar");
 
@@ -54,7 +56,7 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 
 function paginas(dir = RAIZ, achadas = []) {
   for (const nome of readdirSync(dir)) {
-    if (IGNORAR.has(nome)) continue;
+    if (IGNORAR.has(nome) || (nome === "docs" && dir === RAIZ)) continue;
     const caminho = join(dir, nome);
     if (statSync(caminho).isDirectory()) paginas(caminho, achadas);
     else if (nome.endsWith(".html")) achadas.push(relative(RAIZ, caminho).split(sep).join("/"));

@@ -30,6 +30,10 @@ jobs:
             node --check "$f" || { echo "::error file=$f::erro de sintaxe"; falhas=1; }
           done
           exit $falhas
+      # O teste do sandbox SQL roda as consultas contra o AlaSQL de verdade (devDependency).
+      - name: Instalar as dependências das conferências
+        working-directory: scripts
+        run: npm install --no-audit --no-fund
       - name: Testes da lógica das ferramentas
         working-directory: scripts
         run: node --test "tests/*.test.mjs"

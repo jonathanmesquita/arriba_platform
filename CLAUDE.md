@@ -376,8 +376,15 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   `assets/js/gamification.js`, 100% `localStorage`, sem backend — recebe `trackId`. A
   trilha de SQL é a primeira consumidora; trilha nova reusa o mesmo motor.
 - **Sandbox SQL** roda via AlaSQL 100% no navegador, contra `assets/data/sandbox-schema.js`
-  (modelo de cobrança com dados **100% inventados**). Ao mexer nas lições, **rode todas as
-  queries contra o AlaSQL antes de commitar** — o simulador tem limites que o T-SQL não tem.
+  (modelo de cobrança com dados **100% inventados**). O simulador tem limites que o T-SQL não tem, então
+  `scripts/tests/sql-sandbox.test.mjs` roda **todas** as consultas (as do playground, o "try it" e os 46
+  exercícios das lições) contra o AlaSQL de verdade e exige que rodem sem erro e **voltem linhas**; consulta ou
+  lição nova entra sozinha. O mesmo teste **trava a versão**: o AlaSQL do `scripts/package.json` tem de ser o
+  que as duas telas carregam do CDN, senão ele prova uma coisa e o site roda outra. **Para subir o AlaSQL:**
+  versão no `package.json` + `npm install`, nas duas tags do HTML, hash SRI do pacote npm, e rodar `npm test`
+  (o Dependabot vai abrir PR do `alasql` em `scripts/`; ele fica vermelho até as tags acompanharem, e é de
+  propósito). Em 4/12/2026 o 4.19.1 passou para o 4.23.5 com as 69 consultas devolvendo o mesmo resultado, em
+  Node e no navegador.
 - **Semeadura do AlaSQL é fonte única em `assets/js/sql-sandbox.js`** (`semearTabelas()` +
   `executarQuery()`). **Não use `SELECT * INTO tabela FROM ?`**: não funciona no AlaSQL 4
   (estoura em `'xcolumns'`) e era o bug que deixava o sandbox quebrado, escondido num
@@ -524,7 +531,7 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   Editor Web herda a CSP da página. O plano está em `tasks/backlog.md`. Ferramenta nova já nasce
   sem script/estilo dentro do HTML, para não aumentar a conta. `SECURITY.md` diz o que está no escopo e
   como relatar; `.github/dependabot.yml` acompanha `scripts/`, os dois apps e as ações do CI — **não** a
-  CDN (Bootstrap, Font Awesome, AlaSQL, Quill, pinadas com SRI, mais o SheetJS no construtor de consultas): essas se trocam à mão, e o Bootstrap é **uma versão só em todas as páginas** (hoje 5.3.9; a home já ficou uma temporada numa versão diferente das outras).
+  CDN (Bootstrap, Font Awesome, AlaSQL, Quill, pinadas com SRI, mais o SheetJS no construtor de consultas): essas se trocam à mão — o AlaSQL tem espelho em `scripts/` (ver "Sandbox SQL"), então o Dependabot avisa dele —, e o Bootstrap é **uma versão só em todas as páginas** (hoje 5.3.9; a home já ficou uma temporada numa versão diferente das outras).
 - **Integridade de CDN (SRI)**: toda tag de `cdn.jsdelivr`/`cdnjs` tem `integrity` +
   `crossorigin`. Ao adicionar biblioteca de CDN, **gerar o hash junto** — sem ele,
   comprometimento do CDN executa JS arbitrário em todas as páginas. O hash sai do pacote npm

@@ -44,10 +44,9 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] Laboratório: decidir entre dar conteúdo às quatro páginas ou apagá-las 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖
   - Contexto: `pages/lab/**` (4 páginas) dizem "área futura" e "ideia inicial"; para quem avalia o portfólio parece projeto parado. Em 20/11 saíram do menu, da busca e da barra da home; os arquivos ficaram
   - Ação: ou cada lab ganha um experimento de verdade (o "Portfólio em pixel art" tem a ideia mais concreta), ou os arquivos são apagados (conferir com `grep` antes) e o histórico do git guarda
-- [ ] Subir o AlaSQL (4.19.1 → 4.23.5) e decidir sobre o SheetJS 📅 2026-12-04 🔽 baixa #area/infra #esforco/p 🤖
-  - Contexto: Bootstrap (5.3.9) e Font Awesome (6.7.2) subiram em 4/12; a 7.x do Font Awesome é troca de versão maior e não entra de passagem. Quill 2.0.3 está em dia. Sobram o AlaSQL e o SheetJS 0.18.5 (só no construtor de consultas)
-  - AlaSQL: depois de subir, rodar de novo **todas** as queries da trilha de SQL e do playground contra a versão nova (o simulador tem limites que o T-SQL não tem, e a 4.x já quebrou `SELECT * INTO`); gerar o hash junto
-  - SheetJS: 0.18.5 é a última versão publicada no npm; as seguintes saem só do CDN do próprio SheetJS. Os avisos públicos de falha dessa série são do **leitor** de planilha (`XLSX.read`), e a tela só **escreve** (`json_to_sheet`, `writeFile`) — não lê arquivo de ninguém, então não está exposta. Se um dia ler `.xlsx` enviado, trocar antes
+- [ ] Decidir o que fazer com o SheetJS 0.18.5 do construtor de consultas 📅 2026-12-04 🔽 baixa #area/infra #esforco/p 🤖
+  - Contexto: é a última versão publicada no npm; as seguintes saem só do CDN do próprio SheetJS. Os avisos públicos de falha dessa série são do **leitor** de planilha (`XLSX.read`), e a tela só **escreve** (`json_to_sheet`, `writeFile`) — não lê arquivo de ninguém, então não está exposta. Bootstrap, Font Awesome e AlaSQL já estão em dia (4/12); o Font Awesome 7.x é troca de versão maior e não entra de passagem
+  - Ação: ou manter assim (e trocar a biblioteca antes de qualquer leitura de `.xlsx` enviado), ou servir o SheetJS do CDN dele com hash SRI, ou tirar a exportação para `.xlsx` e ficar com o CSV, que a tela já gera
 - [ ] Páginas de trecho (`pages/**`) sem prévia de compartilhamento própria 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖
   - Contexto: o link `/#/pages/...` mostra a prévia da home, porque o rastreador não executa o roteador. Resolver exigiria página completa por trecho ou pré-renderização
 - [ ] i18n PT/EN e paleta de comandos `Ctrl/Cmd+K` 📅 2026-10-01 🔽 baixa #area/site #esforco/g

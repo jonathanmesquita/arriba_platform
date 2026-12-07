@@ -12,6 +12,6 @@
   },
   "devDependencies": {
     "alasql": "4.23.5",
-    "playwright": "1.65.1"
+    "playwright": "1.65.2"
   }
 }

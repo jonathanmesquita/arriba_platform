@@ -20,26 +20,13 @@
  * PLAYWRIGHT_CHROMIUM (caminho do Chromium) e CDN_LOCAL (espelho das bibliotecas de CDN).
  */
 import { chromium } from "playwright";
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
-import { RAIZ, rotearRede, servir } from "./lib-csp.mjs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { RAIZ, paginas, rotearRede, servir } from "./lib-csp.mjs";
 
 const BASELINE = join(RAIZ, "scripts", "csp-baseline.json");
-/* Pastas que não são páginas do site. `docs` só vale na RAIZ (as imagens do README): `pages/docs/` e
-   `tools/…/docs/` são páginas do site e já ficaram de fora da medição por engano. */
-const IGNORAR = new Set([".git", "node_modules", "apps", "scripts", ".claude", ".github", "tasks"]);
 const DETALHE = process.argv.includes("--detalhe");
 const ATUALIZAR = process.argv.includes("--atualizar");
-
-function paginas(dir = RAIZ, achadas = []) {
-  for (const nome of readdirSync(dir)) {
-    if (IGNORAR.has(nome) || (nome === "docs" && dir === RAIZ)) continue;
-    const caminho = join(dir, nome);
-    if (statSync(caminho).isDirectory()) paginas(caminho, achadas);
-    else if (nome.endsWith(".html")) achadas.push(relative(RAIZ, caminho).split(sep).join("/"));
-  }
-  return achadas.sort();
-}
 
 const { servidor, base: BASE } = await servir("Content-Security-Policy-Report-Only");
 

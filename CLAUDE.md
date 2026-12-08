@@ -573,9 +573,14 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
     lookahead aninhado `((?!x).*)`, não `(?:…)` solto. O script local não pega isso (usa `RegExp`); **quem pega é o
     status da Vercel no PR**, então mexeu na `source`, espere esse status antes de mesclar.
   - **Também não é possível provar daqui** que o Vercel casa as regras como o script casa (a `source` é path-to-regexp, o
-    script usa expressão regular pura). Depois do deploy, conferir os cabeçalhos da página (`curl -sI`) em uma de
-    cada regra: a home, o `sql-playground`, o `modelo-carta-decoder` e o `editor-web`, cada uma com **um** só
-    `Content-Security-Policy-Report-Only`. Por isso a política ainda **só reporta**.
+    script usa expressão regular pura). Por isso a política ainda **só reporta**, e quem fecha essa lacuna é
+    **`node scripts/conferir-cabecalhos.mjs https://arriba.jm.dev.br`** (`npm run csp:cabecalhos -- <url>`; `--amostra`
+    confere só a home e uma página de cada exceção): pede cada página do site **publicado** e compara o cabeçalho
+    recebido com o que a regra que casa no `vercel.json` manda entregar — texto igual e **uma vez só** (cabeçalho
+    duplicado = duas regras casaram). Roda de uma máquina com acesso ao site; o ambiente de desenvolvimento do
+    Claude Code tem o proxy bloqueando `arriba.jm.dev.br` e os previews. Testado contra um servidor que entrega o
+    certo (passa), outro que ignora as exceções, outro que duplica e outro que não manda cabeçalho (os três
+    falham). Só com ele verde, na produção, a chave vira `Content-Security-Policy` (`--chave` confere depois).
   - **O exemplo do decodificador de carta era uma carta real, escondida em hexadecimal + GZIP** (`exampleHex` em
     `script.js`): logo, produto e site de uma empresa. Passou pela limpeza porque nenhuma busca por texto o
     enxerga, e foi achado pela rede (o navegador tentou baixar o logo). Foi trocado por uma carta fictícia. **Conteúdo

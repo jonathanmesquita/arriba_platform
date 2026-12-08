@@ -8,6 +8,7 @@
     "rotas": "node conferir-rotas.mjs",
     "telas": "node conferir-telas-cnab.mjs",
     "csp": "node conferir-csp.mjs",
+    "csp:cabecalhos": "node conferir-cabecalhos.mjs",
     "csp:aplicada": "node conferir-csp-aplicada.mjs",
     "csp:controle": "node conferir-csp-aplicada.mjs --base",
     "test": "node --test \"tests/*.test.mjs\""

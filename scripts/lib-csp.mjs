@@ -2,7 +2,7 @@
  * `vercel.json`, o servidor local manda o cabeçalho, e o CDN é servido do espelho local quando CDN_LOCAL existe.
  */
 import { createServer } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -69,3 +69,17 @@ export async function rotearRede(contexto) {
     return rota.abort();
   });
 }
+
+/* Pastas que não são páginas do site. `docs` só vale na RAIZ (as imagens do README): `pages/docs/` e
+   `tools/…/docs/` são páginas do site e já ficaram de fora da medição por engano. */
+const IGNORAR = new Set([".git", "node_modules", "apps", "scripts", ".claude", ".github", "tasks"]);
+export function paginas(dir = RAIZ, achadas = []) {
+  for (const nome of readdirSync(dir)) {
+    if (IGNORAR.has(nome) || (nome === "docs" && dir === RAIZ)) continue;
+    const caminho = join(dir, nome);
+    if (statSync(caminho).isDirectory()) paginas(caminho, achadas);
+    else if (nome.endsWith(".html")) achadas.push(relative(RAIZ, caminho).split(sep).join("/"));
+  }
+  return achadas.sort();
+}
+

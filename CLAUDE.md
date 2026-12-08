@@ -568,7 +568,11 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
     respondendo, mega-menu, busca, tema). A prévia da carta e o Editor Web são **comparados com a mesma execução sem
     política** (estilo calculado e texto idênticos) e `npm run csp:controle` aplica a política **sem as exceções** e
     exige que as telas excepcionais falhem — é o que mostra que o teste não passa no vazio. Os dois rodam no CI.
-  - **Não é possível provar daqui** que o Vercel casa as regras como o script casa (a `source` é path-to-regexp, o
+  - **A `source` do Vercel é path-to-regexp, e não expressão regular pura:** o primeiro envio falhou o deploy com
+    `invalid source pattern` por um grupo `(?:a|b)` no início de um grupo da `source` — aceita-se `(a|b)` e o
+    lookahead aninhado `((?!x).*)`, não `(?:…)` solto. O script local não pega isso (usa `RegExp`); **quem pega é o
+    status da Vercel no PR**, então mexeu na `source`, espere esse status antes de mesclar.
+  - **Também não é possível provar daqui** que o Vercel casa as regras como o script casa (a `source` é path-to-regexp, o
     script usa expressão regular pura). Depois do deploy, conferir os cabeçalhos da página (`curl -sI`) em uma de
     cada regra: a home, o `sql-playground`, o `modelo-carta-decoder` e o `editor-web`, cada uma com **um** só
     `Content-Security-Policy-Report-Only`. Por isso a política ainda **só reporta**.

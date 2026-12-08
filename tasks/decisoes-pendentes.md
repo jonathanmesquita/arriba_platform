@@ -4,6 +4,20 @@ Só o que depende de decisão de quem é dono do projeto. Cada item diz o que tr
 
 ---
 
+## ⏳ Conteúdo de empresa que ainda está no histórico do git
+
+O histórico recomeçou em 13/11/2026, mas o primeiro commit já trazia dois textos de empresa que só foram trocados
+em 4/12/2026: o **texto padrão do construtor de carta** (nome, endereço, telefone e site) e o **exemplo do
+decodificador de carta**, uma carta inteira escondida em hexadecimal + GZIP (logo, produto e site). Hoje o código
+está limpo; o que ficou é o conteúdo nos commits antigos e em qualquer PR já aberto.
+
+**O que trava:** removê-lo do histórico exige reescrever a `main` e fechar os PRs que o referenciam (o GitHub mantém
+os commits antigos presos a cada PR) — e, como em 20/11, pode pedir um repositório novo. Só o dono decide.
+**Opções:** (a) aceitar: o conteúdo é texto de exemplo com o logo e o site da empresa (o exemplo decodificado só tem campos variáveis, sem dado de cliente), mas ele continua associado ao nome dela;
+(b) reescrever o histórico e refazer o repositório, como já foi feito uma vez. Sem decisão, o trabalho segue como está.
+
+---
+
 ## ⏳ Itens do status de nov/2026 que contradizem decisões já tomadas
 
 O documento de status usa informações até o início de outubro, antes da descaracterização.

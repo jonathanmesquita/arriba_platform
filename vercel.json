@@ -4,12 +4,66 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "base-uri 'self'; frame-ancestors 'self'" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "base-uri 'self'; frame-ancestors 'self'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/((?!tools/cobranca/(?:sql-playground|treinamento-sql|modelo-carta-decoder)/|tools/dados/editor-web/).*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https://placehold.co; connect-src 'self' https://api.arriba.jm.dev.br https://dns.google https://cloudflare-dns.com https://api.ipify.org https://api64.ipify.org https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com http://localhost:11434; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/tools/cobranca/(sql-playground|treinamento-sql)/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-eval'; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https://placehold.co; connect-src 'self' https://api.arriba.jm.dev.br https://dns.google https://cloudflare-dns.com https://api.ipify.org https://api64.ipify.org https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com http://localhost:11434; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/tools/cobranca/modelo-carta-decoder/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https://placehold.co https:; connect-src 'self' https://api.arriba.jm.dev.br https://dns.google https://cloudflare-dns.com https://api.ipify.org https://api64.ipify.org https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com http://localhost:11434; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/tools/dados/editor-web/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline' 'unsafe-eval'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net data: https:; img-src 'self' data: blob: https://placehold.co https:; connect-src 'self' https://api.arriba.jm.dev.br https://dns.google https://cloudflare-dns.com https://api.ipify.org https://api64.ipify.org https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com http://localhost:11434 https:; frame-src 'self' blob: data: https:; object-src 'none'; base-uri 'self'; form-action 'self'; media-src 'self' data: blob: https:"
+        }
       ]
     }
   ]

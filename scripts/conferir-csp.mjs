@@ -1,6 +1,6 @@
 /* Conferência da política de conteúdo (CSP) do site.
  *
- * O que faz: serve o repositório com a política-alvo em modo `Report-Only` (nada é bloqueado, tudo é
+ * O que faz: serve o repositório com a política do `vercel.json` em modo `Report-Only` (nada é bloqueado, tudo é
  * reportado), abre cada página no Chromium e junta as violações pelo evento `securitypolicyviolation`.
  * É assim que se enxerga, página por página, o que ainda impede ligar a CSP de verdade: `<script>` e
  * `<style>` dentro do HTML, `style="…"`, `eval`, origem que a política não libera.
@@ -20,39 +20,16 @@
  * PLAYWRIGHT_CHROMIUM (caminho do Chromium) e CDN_LOCAL (espelho das bibliotecas de CDN).
  */
 import { chromium } from "playwright";
-import { createServer } from "node:http";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { extname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative, sep } from "node:path";
+import { RAIZ, rotearRede, servir } from "./lib-csp.mjs";
 
-const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const BASELINE = join(RAIZ, "scripts", "csp-baseline.json");
 /* Pastas que não são páginas do site. `docs` só vale na RAIZ (as imagens do README): `pages/docs/` e
    `tools/…/docs/` são páginas do site e já ficaram de fora da medição por engano. */
 const IGNORAR = new Set([".git", "node_modules", "apps", "scripts", ".claude", ".github", "tasks"]);
 const DETALHE = process.argv.includes("--detalhe");
 const ATUALIZAR = process.argv.includes("--atualizar");
-
-/* A política-alvo. Origens tiradas do que o site de fato chama (ver "CSP completa" no backlog). */
-const POLITICA = [
-  "default-src 'self'",
-  "script-src 'self' https://cdn.jsdelivr.net",
-  "style-src 'self' https://cdn.jsdelivr.net",
-  "font-src 'self' https://cdn.jsdelivr.net data:",
-  "img-src 'self' data: blob: https://placehold.co",
-  "connect-src 'self' https://api.arriba.jm.dev.br https://dns.google https://cloudflare-dns.com " +
-    "https://api.ipify.org https://api64.ipify.org https://api.openai.com https://api.anthropic.com " +
-    "https://generativelanguage.googleapis.com http://localhost:11434",
-  "frame-src 'self' blob: data:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'"
-].join("; ");
-
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",
-  ".webp": "image/webp", ".gif": "image/gif", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 
 function paginas(dir = RAIZ, achadas = []) {
   for (const nome of readdirSync(dir)) {
@@ -64,19 +41,7 @@ function paginas(dir = RAIZ, achadas = []) {
   return achadas.sort();
 }
 
-/* Servidor próprio: precisa mandar o cabeçalho, e o `python -m http.server` não manda. */
-const servidor = createServer((req, res) => {
-  const url = new URL(req.url, "http://x");
-  let alvo = resolve(join(RAIZ, decodeURIComponent(url.pathname)));
-  if (!alvo.startsWith(RAIZ) || !existsSync(alvo)) { res.writeHead(404).end(); return; }
-  if (statSync(alvo).isDirectory()) alvo = join(alvo, "index.html");
-  if (!existsSync(alvo)) { res.writeHead(404).end(); return; }
-  const cab = { "Content-Type": TIPOS[extname(alvo)] || "application/octet-stream" };
-  if (extname(alvo) === ".html") cab["Content-Security-Policy-Report-Only"] = POLITICA;
-  res.writeHead(200, cab).end(readFileSync(alvo));
-});
-await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
-const BASE = `http://127.0.0.1:${servidor.address().port}/`;
+const { servidor, base: BASE } = await servir("Content-Security-Policy-Report-Only");
 
 const navegador = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined });
 const contexto = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
@@ -90,17 +55,7 @@ await contexto.addInitScript(() => {
   });
 });
 
-/* CDN servido do espelho local quando CDN_LOCAL existe; o que for de fora do site e do CDN é cortado
-   (a violação de CSP é decidida antes da rede, então cortar não muda o resultado e evita esperar). */
-const CDN = "https://cdn.jsdelivr.net/npm/";
-await contexto.route(/^https?:\/\/(?!127\.0\.0\.1)/, (rota) => {
-  const url = rota.request().url();
-  if (process.env.CDN_LOCAL && url.startsWith(CDN)) {
-    const arquivo = join(process.env.CDN_LOCAL, decodeURIComponent(new URL(url).pathname.replace(/^\/npm\//, "")));
-    if (existsSync(arquivo)) return rota.fulfill({ path: arquivo });
-  }
-  return rota.abort();
-});
+await rotearRede(contexto);
 
 const resultado = {};
 for (const caminho of paginas()) {

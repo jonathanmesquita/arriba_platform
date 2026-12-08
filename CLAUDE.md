@@ -526,9 +526,9 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   rede — é como o fluxo é testado sem servidor.
 - **Cabeçalhos de segurança** (`vercel.json`, nov/2026): `nosniff`, `Referrer-Policy`,
   `Permissions-Policy` (câmera, microfone, localização desligados), HSTS, `X-Frame-Options:
-  SAMEORIGIN` e uma CSP **mínima** (`base-uri 'self'; frame-ancestors 'self'`). A CSP que barra
-  script injetado ainda não entra: 25 páginas têm `<script>` dentro do HTML e o `srcdoc` do
-  Editor Web herda a CSP da página. O plano está em `tasks/backlog.md`. Ferramenta nova já nasce
+  SAMEORIGIN` e uma CSP **mínima aplicada** (`base-uri 'self'; frame-ancestors 'self'`). A política
+  que barra script e estilo injetado **já está publicada em `Content-Security-Policy-Report-Only`** (só reporta,
+  não bloqueia — ver o fim deste item); ligar de verdade é a decisão que falta, em `tasks/backlog.md`. Ferramenta nova já nasce
   sem script/estilo dentro do HTML, para não aumentar a conta — e agora **a conta é conferida**:
   `npm run csp` (`scripts/conferir-csp.mjs`, roda no CI) serve o site com a política-alvo em `Report-Only`,
   abre cada página no Chromium e junta as violações; a `scripts/csp-baseline.json` guarda quantas cada página
@@ -550,9 +550,37 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   de elemento cujo `style` o JS reescreve depois (largura, `display`) **não** leva `!important`. Prova: estilo
   computado de 10.199 elementos em 26 páginas × 2 temas, 0 diferenças (a margem da home oscila sozinha, com ou sem a
   mudança), e os pontos que só aparecem após uma ação foram conferidos por fluxo real (SQL playground) ou por injeção
-  do markup antigo × novo. **Os 10 que sobram não são descuido:** os dois modelos de carta (`modelo-carta-*`) geram
-  **conteúdo de e-mail**, que exige estilo em linha, e as duas telas de SQL têm o `eval` do AlaSQL — esses quatro
-  arquivos vão para um cabeçalho próprio no `vercel.json` e uma exceção declarada na catraca. O `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
+  do markup antigo × novo. **Os 10 que sobraram não eram descuido** — os dois modelos de carta geram **conteúdo de e-mail**
+  (estilo em linha) e as duas telas de SQL têm o `eval` do AlaSQL —, e viraram **exceção declarada no `vercel.json`**.
+  - **A política mora no `vercel.json`**, em quatro regras de `Content-Security-Policy-Report-Only` com `source`
+    **mutuamente exclusivas** (a geral, que exclui por lookahead os caminhos das outras três; SQL +
+    `'unsafe-eval'`; carta + `style-src 'unsafe-inline'` e `img-src https:`; Editor Web, que roda código de quem
+    usa, + `'unsafe-inline'`/`'unsafe-eval'`/`https:`). Exclusivas porque o Vercel combina as regras que casam e não
+    dá para provar daqui qual vence quando duas dizem a mesma coisa. **Mudou a política base? Mude nas quatro
+    regras** (as strings são cópias; o JSON não tem como importar). A `frame-ancestors` fica só na CSP aplicada: em
+    `Report-Only` o navegador a ignora e reclama no console.
+  - **`npm run csp` mede contra o `vercel.json`**, não contra uma cópia no script (`scripts/lib-csp.mjs`), e **sai com
+    erro se uma página casar com zero ou duas regras**. A linha de base está em **zero**: a catraca agora é "nenhuma
+    violação". Página nova que precise de exceção ganha regra própria no `vercel.json` **e** entra na exclusão da
+    regra geral.
+  - **`npm run csp:aplicada`** serve com a política **bloqueando de verdade** e usa o que depende das exceções
+    (consulta SQL, prévia da carta, Editor Web com script, eval, estilo e console) e os estados dinâmicos (chat
+    respondendo, mega-menu, busca, tema). A prévia da carta e o Editor Web são **comparados com a mesma execução sem
+    política** (estilo calculado e texto idênticos) e `npm run csp:controle` aplica a política **sem as exceções** e
+    exige que as telas excepcionais falhem — é o que mostra que o teste não passa no vazio. Os dois rodam no CI.
+  - **A `source` do Vercel é path-to-regexp, e não expressão regular pura:** o primeiro envio falhou o deploy com
+    `invalid source pattern` por um grupo `(?:a|b)` no início de um grupo da `source` — aceita-se `(a|b)` e o
+    lookahead aninhado `((?!x).*)`, não `(?:…)` solto. O script local não pega isso (usa `RegExp`); **quem pega é o
+    status da Vercel no PR**, então mexeu na `source`, espere esse status antes de mesclar.
+  - **Também não é possível provar daqui** que o Vercel casa as regras como o script casa (a `source` é path-to-regexp, o
+    script usa expressão regular pura). Depois do deploy, conferir os cabeçalhos da página (`curl -sI`) em uma de
+    cada regra: a home, o `sql-playground`, o `modelo-carta-decoder` e o `editor-web`, cada uma com **um** só
+    `Content-Security-Policy-Report-Only`. Por isso a política ainda **só reporta**.
+  - **O exemplo do decodificador de carta era uma carta real, escondida em hexadecimal + GZIP** (`exampleHex` em
+    `script.js`): logo, produto e site de uma empresa. Passou pela limpeza porque nenhuma busca por texto o
+    enxerga, e foi achado pela rede (o navegador tentou baixar o logo). Foi trocado por uma carta fictícia. **Conteúdo
+    comprimido ou codificado precisa ser decodificado para ser conferido** — vale para qualquer outro exemplo
+    embutido. O `--detalhe` diz arquivo e linha. Dois achados que mudam o plano:
   o **AlaSQL usa `eval`** (as duas telas de SQL precisam de `'unsafe-eval'`, então a política global não pode
   tê-lo e essas duas páginas levam cabeçalho próprio no `vercel.json`), e `style="…"` também vem do **JavaScript**
   (`innerHTML` com atributo de estilo, ex. `cnab400/ui.js`), não só do HTML — atribuir por `elemento.style.x = …`

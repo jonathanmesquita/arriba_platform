@@ -9,8 +9,8 @@
  * Uso (na pasta scripts/, em máquina com acesso ao site):
  *   node conferir-cabecalhos.mjs https://arriba.jm.dev.br
  *   node conferir-cabecalhos.mjs https://<preview>.vercel.app      (preview protegido por login não responde)
- *   node conferir-cabecalhos.mjs <url> --amostra                    só as 4 páginas de cada regra, mais rápido
- *   node conferir-cabecalhos.mjs <url> --chave Content-Security-Policy   depois de ligar de verdade
+ *   node conferir-cabecalhos.mjs <url> --amostra                    só a home e uma página de cada exceção, mais rápido
+ *   node conferir-cabecalhos.mjs <url> --chave Content-Security-Policy-Report-Only   se a política voltar a só reportar
  *
  * Sai com 1 se qualquer página divergir. Não precisa de navegador nem de dependência: só `fetch` do Node 18+.
  */
@@ -18,11 +18,12 @@ import { REGRAS_CSP, paginas, politicaDe } from "./lib-csp.mjs";
 
 const args = process.argv.slice(2);
 const site = (args.find((a) => /^https?:\/\//.test(a)) || "").replace(/\/$/, "");
-const chave = args.includes("--chave") ? args[args.indexOf("--chave") + 1] : "Content-Security-Policy-Report-Only";
+const chave = args.includes("--chave") ? args[args.indexOf("--chave") + 1] : "Content-Security-Policy";
 const AMOSTRA = [
   "index.html",
   "tools/cobranca/sql-playground/sql-playground.html",
   "tools/cobranca/modelo-carta-decoder/modelo-carta-decoder.html",
+  "tools/dados/base64-pdf/base64-pdf.html",
   "tools/dados/editor-web/editor-web.html"
 ];
 if (!site) {

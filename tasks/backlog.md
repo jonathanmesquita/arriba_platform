@@ -4,10 +4,10 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 
 ## Qualidade do site
 
-- [ ] Ligar a política de conteúdo (CSP) de verdade 📅 2026-12-04 🔽 baixa #area/site #esforco/p 🤖
-  - Contexto: a catraca de `npm run csp` está em **zero** e a política já está no `vercel.json` em `Content-Security-Policy-Report-Only` (quatro regras exclusivas: geral, SQL com `'unsafe-eval'`, carta, Editor Web). `npm run csp:aplicada` prova, com a política bloqueando, que as telas e os estados dinâmicos funcionam, e `csp:controle` prova que as exceções são necessárias. Detalhes em `CLAUDE.md` (Cabeçalhos de segurança)
-  - Falta: (1) **rodar `node scripts/conferir-cabecalhos.mjs https://arriba.jm.dev.br` de uma máquina com acesso ao site** (o ambiente do Claude Code não alcança o domínio) e ver `Todas as 37 páginas entregam o cabeçalho…`: é o que prova que o Vercel casa a `source` (path-to-regexp) como o script casa; **é a única coisa que bloqueia o passo 3**; (2) deixar a política só reportando por uns dias e abrir o console nas telas mais usadas; (3) trocar a chave para `Content-Security-Policy` nas quatro regras (e a `frame-ancestors` volta a valer lá)
-  - Risco conhecido: o Editor Web e a carta aceitam `https:` para imagem, fonte de letra de e-mail do Google Fonts **não** é liberada (a prévia cai para a fonte padrão); se quiserem a fonte, é `style-src` + `font-src` a mais só na regra da carta
+- [ ] Conferir a CSP aplicada no site publicado 📅 2026-12-09 🔼 média #area/site #esforco/p 🤖
+  - Contexto: a política passou de `Report-Only` para **aplicada** (`Content-Security-Policy`) no `vercel.json`, em cinco regras exclusivas (geral, SQL, carta, Base64→PDF, Editor Web). Local, tudo provado: `npm run csp` (0 violações), `csp:aplicada` (telas e estados com a política bloqueando) e `csp:controle` (sem as exceções as telas falham). Detalhes em `CLAUDE.md` (Cabeçalhos de segurança)
+  - Falta, **no site publicado** (o ambiente do Claude Code não alcança o domínio): (1) colar `scripts/conferir-cabecalhos-navegador.js` no console (F12) do preview do PR e depois da produção e ver `Todas as 5 páginas entregam a política certa`; (2) abrir à mão o **Base64→PDF** com um PDF e confirmar que a prévia aparece (o visualizador de PDF não existe no Chromium dos testes) e o **SQL Playground** rodando uma consulta; (3) olhar o console do navegador em duas ou três telas por mensagem `Refused to…`
+  - Se algo quebrar: voltar a chave das cinco regras para `Content-Security-Policy-Report-Only` desfaz o bloqueio sem perder a política
 - [ ] Decidir o que fazer com `assets/icons/favicon_old.ico` 📅 2026-11-16 🔽 baixa #area/site #esforco/p 🤖
   - Contexto: é o ícone cinza anterior, renomeado pelo dono ao subir o novo; nenhuma página o referencia (conferido com grep)
   - Ação: apagar, se a cópia não for mais necessária — o git guarda o arquivo de qualquer forma

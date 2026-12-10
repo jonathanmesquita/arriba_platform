@@ -2,7 +2,7 @@
  * `vercel.json`, o servidor local manda o cabeçalho, e o CDN é servido do espelho local quando CDN_LOCAL existe.
  */
 import { createServer } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,11 +12,11 @@ export const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
    mede o que vai para o ar, com as exceções por caminho (as duas telas de SQL precisam de `'unsafe-eval'`, as de
    carta de `style-src 'unsafe-inline'`, o Editor Web roda código de quem usa). O Vercel combina as regras que
    casam com a página e não dá para provar daqui qual vence quando duas dizem a mesma coisa, então cada página
-   tem de casar com **exatamente uma** regra de `Content-Security-Policy-Report-Only`: as `source` são
+   tem de casar com **exatamente uma** regra de `Content-Security-Policy`: as `source` são
    exclusivas e esta conferência falha se uma página casar com zero ou com duas. Só entendemos `source` feita
    de texto e grupos de expressão regular (o que o arquivo usa), não `:parametro` nem `*` do path-to-regexp. */
 export const REGRAS_CSP = JSON.parse(readFileSync(join(RAIZ, "vercel.json"), "utf8")).headers
-  .map((r) => ({ source: r.source, valor: (r.headers.find((h) => h.key === "Content-Security-Policy-Report-Only") || {}).value }))
+  .map((r) => ({ source: r.source, valor: (r.headers.find((h) => h.key === "Content-Security-Policy") || {}).value }))
   .filter((r) => r.valor)
   .map((r) => ({ ...r, regex: new RegExp(`^${r.source}$`) }));
 
@@ -25,7 +25,7 @@ export function politicaDe(caminho) {
   const urls = caminho === "index.html" ? [url, "/"] : [url];
   const casam = REGRAS_CSP.filter((r) => urls.some((u) => r.regex.test(u)));
   if (casam.length !== 1) {
-    console.error(`ERRO: ${caminho} casa com ${casam.length} regras de Content-Security-Policy-Report-Only no vercel.json (tem de ser 1).`);
+    console.error(`ERRO: ${caminho} casa com ${casam.length} regras de Content-Security-Policy no vercel.json (tem de ser 1).`);
     process.exit(2);
   }
   return casam[0].valor;
@@ -36,7 +36,7 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
   ".webp": "image/webp", ".gif": "image/gif", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 
 /* Servidor próprio: precisa mandar o cabeçalho, e o `python -m http.server` não manda. `cabecalho` é o nome do
-   cabeçalho de CSP a mandar (`Content-Security-Policy-Report-Only` mede; `Content-Security-Policy` aplica de
+   cabeçalho de CSP a mandar (`Content-Security-Policy-Report-Only` mede o que seria reportado; `Content-Security-Policy` aplica de
    verdade) ou `null` para não mandar nenhum (referência). */
 export async function servir(cabecalho) {
   const servidor = createServer((req, res) => {
@@ -69,3 +69,17 @@ export async function rotearRede(contexto) {
     return rota.abort();
   });
 }
+
+/* Pastas que não são páginas do site. `docs` só vale na RAIZ (as imagens do README): `pages/docs/` e
+   `tools/…/docs/` são páginas do site e já ficaram de fora da medição por engano. */
+const IGNORAR = new Set([".git", "node_modules", "apps", "scripts", ".claude", ".github", "tasks"]);
+export function paginas(dir = RAIZ, achadas = []) {
+  for (const nome of readdirSync(dir)) {
+    if (IGNORAR.has(nome) || (nome === "docs" && dir === RAIZ)) continue;
+    const caminho = join(dir, nome);
+    if (statSync(caminho).isDirectory()) paginas(caminho, achadas);
+    else if (nome.endsWith(".html")) achadas.push(relative(RAIZ, caminho).split(sep).join("/"));
+  }
+  return achadas.sort();
+}
+

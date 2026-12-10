@@ -526,9 +526,8 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   rede — é como o fluxo é testado sem servidor.
 - **Cabeçalhos de segurança** (`vercel.json`, nov/2026): `nosniff`, `Referrer-Policy`,
   `Permissions-Policy` (câmera, microfone, localização desligados), HSTS, `X-Frame-Options:
-  SAMEORIGIN` e uma CSP **mínima aplicada** (`base-uri 'self'; frame-ancestors 'self'`). A política
-  que barra script e estilo injetado **já está publicada em `Content-Security-Policy-Report-Only`** (só reporta,
-  não bloqueia — ver o fim deste item); ligar de verdade é a decisão que falta, em `tasks/backlog.md`. Ferramenta nova já nasce
+  SAMEORIGIN` e a **CSP completa, aplicada** (`Content-Security-Policy`, cinco regras por caminho — ver o fim
+  deste item), que barra `<script>`, `<style>` e `style="…"` injetados. Ferramenta nova já nasce
   sem script/estilo dentro do HTML, para não aumentar a conta — e agora **a conta é conferida**:
   `npm run csp` (`scripts/conferir-csp.mjs`, roda no CI) serve o site com a política-alvo em `Report-Only`,
   abre cada página no Chromium e junta as violações; a `scripts/csp-baseline.json` guarda quantas cada página
@@ -552,19 +551,21 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   mudança), e os pontos que só aparecem após uma ação foram conferidos por fluxo real (SQL playground) ou por injeção
   do markup antigo × novo. **Os 10 que sobraram não eram descuido** — os dois modelos de carta geram **conteúdo de e-mail**
   (estilo em linha) e as duas telas de SQL têm o `eval` do AlaSQL —, e viraram **exceção declarada no `vercel.json`**.
-  - **A política mora no `vercel.json`**, em quatro regras de `Content-Security-Policy-Report-Only` com `source`
-    **mutuamente exclusivas** (a geral, que exclui por lookahead os caminhos das outras três; SQL +
-    `'unsafe-eval'`; carta + `style-src 'unsafe-inline'` e `img-src https:`; Editor Web, que roda código de quem
-    usa, + `'unsafe-inline'`/`'unsafe-eval'`/`https:`). Exclusivas porque o Vercel combina as regras que casam e não
-    dá para provar daqui qual vence quando duas dizem a mesma coisa. **Mudou a política base? Mude nas quatro
-    regras** (as strings são cópias; o JSON não tem como importar). A `frame-ancestors` fica só na CSP aplicada: em
-    `Report-Only` o navegador a ignora e reclama no console.
+  - **A política mora no `vercel.json`**, em cinco regras de `Content-Security-Policy` com `source`
+    **mutuamente exclusivas** (a geral, que exclui por lookahead os caminhos das outras quatro; SQL +
+    `'unsafe-eval'`; carta + `style-src 'unsafe-inline'` e `img-src https:`; Base64→PDF + `object-src 'self' blob:`,
+    porque o visualizador de PDF do navegador dentro do `<iframe>` de `blob:` é barrado por `object-src 'none'` e o
+    Chromium sem tela dos testes não tem visualizador para provar; Editor Web, que roda código de quem usa, +
+    `'unsafe-inline'`/`'unsafe-eval'`/`https:`). Exclusivas porque o Vercel combina as regras que casam e não dá
+    para provar daqui qual vence quando duas dizem a mesma coisa — e a regra geral **não** repete o cabeçalho da
+    antiga CSP mínima: `base-uri` e `frame-ancestors 'self'` agora vão dentro das cinco políticas. **Mudou a política
+    base? Mude nas cinco regras** (as strings são cópias; o JSON não tem como importar).
   - **`npm run csp` mede contra o `vercel.json`**, não contra uma cópia no script (`scripts/lib-csp.mjs`), e **sai com
     erro se uma página casar com zero ou duas regras**. A linha de base está em **zero**: a catraca agora é "nenhuma
     violação". Página nova que precise de exceção ganha regra própria no `vercel.json` **e** entra na exclusão da
     regra geral.
   - **`npm run csp:aplicada`** serve com a política **bloqueando de verdade** e usa o que depende das exceções
-    (consulta SQL, prévia da carta, Editor Web com script, eval, estilo e console) e os estados dinâmicos (chat
+    (consulta SQL, prévia da carta, Editor Web com script, eval, estilo e console, a lógica do Base64→PDF) e os estados dinâmicos (chat
     respondendo, mega-menu, busca, tema). A prévia da carta e o Editor Web são **comparados com a mesma execução sem
     política** (estilo calculado e texto idênticos) e `npm run csp:controle` aplica a política **sem as exceções** e
     exige que as telas excepcionais falhem — é o que mostra que o teste não passa no vazio. Os dois rodam no CI.
@@ -573,9 +574,15 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
     lookahead aninhado `((?!x).*)`, não `(?:…)` solto. O script local não pega isso (usa `RegExp`); **quem pega é o
     status da Vercel no PR**, então mexeu na `source`, espere esse status antes de mesclar.
   - **Também não é possível provar daqui** que o Vercel casa as regras como o script casa (a `source` é path-to-regexp, o
-    script usa expressão regular pura). Depois do deploy, conferir os cabeçalhos da página (`curl -sI`) em uma de
-    cada regra: a home, o `sql-playground`, o `modelo-carta-decoder` e o `editor-web`, cada uma com **um** só
-    `Content-Security-Policy-Report-Only`. Por isso a política ainda **só reporta**.
+    script usa expressão regular pura): o ambiente de desenvolvimento do Claude Code tem o proxy bloqueando
+    `arriba.jm.dev.br` e os previews. Quem fecha essa lacuna roda **no site publicado**, de duas formas: **sem
+    Node**, colando `scripts/conferir-cabecalhos-navegador.js` no console do navegador (F12) — confere as cinco
+    páginas, uma de cada regra —, ou **com Node**, `node scripts/conferir-cabecalhos.mjs <url>` (`npm run
+    csp:cabecalhos -- <url>`; compara o texto inteiro da política das 37 páginas, e `--amostra` só uma de cada
+    regra). Os dois acusam cabeçalho ausente, **duplicado** (duas regras casaram) ou de outra regra, e foram
+    testados contra servidor que entrega o certo (passa) e servidores errados (falham). **Mexeu na `source` ou nas
+    políticas? Rode um deles no preview do PR antes de mesclar** — e olhe a página de PDF e a de SQL à mão: é o
+    que um servidor local não prova.
   - **O exemplo do decodificador de carta era uma carta real, escondida em hexadecimal + GZIP** (`exampleHex` em
     `script.js`): logo, produto e site de uma empresa. Passou pela limpeza porque nenhuma busca por texto o
     enxerga, e foi achado pela rede (o navegador tentou baixar o logo). Foi trocado por uma carta fictícia. **Conteúdo

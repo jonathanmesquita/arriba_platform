@@ -121,6 +121,18 @@ const frameSrcdoc = (p) => p.frames().find((f) => f !== p.mainFrame() && f.url()
   ok("Editor Web: a página não tem violação de script nem de estilo", v.length === 0 && p.erros.length === 0, JSON.stringify(v.concat(p.erros)));
   await p.close();
 }
+// 5b. Base64 → PDF: a página decodifica e põe o PDF num <iframe> com URL blob:. Aqui só se confere o que o Chromium
+//     sem tela consegue ver (a lógica, o blob no iframe e a ausência de violação); o visualizador de PDF em si não
+//     existe nesse Chromium, e é por isso que a página tem `object-src 'self' blob:` — conferir na mão no preview.
+{
+  const p = await abrir("tools/dados/base64-pdf/base64-pdf.html");
+  const pdfMinimo = Buffer.from("%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n").toString("base64");
+  await p.fill("#b64Input", pdfMinimo); await p.click("#btnConvert"); await p.waitForTimeout(600);
+  const f = await p.evaluate(() => { const i = document.getElementById("pdfFrame"); return { src: (i.getAttribute("src") || "").slice(0, 5), escondido: i.classList.contains("hidden") }; });
+  ok("Base64→PDF: decodificou e apontou o iframe para um blob:", f.src === "blob:" && !f.escondido, JSON.stringify(f));
+  const l = await limpa(p); ok("Base64→PDF sem violação nem erro", l.passou, l.detalhe);
+  await p.close();
+}
 // 6. Estados que só aparecem depois de uma ação: chat respondendo, mega-menu, busca, tema escuro.
 //    Cada um afirma que o painel abriu de verdade (um clique num seletor errado passaria no vazio).
 {

@@ -100,7 +100,15 @@ export default function CartaEditor() {
     }
   }
 
-  const htmlDaPrevia = useMemo(() => previa?.corpoHtml ?? "", [previa]);
+  /* Documento completo para o iframe: a carta não herda o CSS do portal e ganha um estilo mínimo, parecido com o
+     de um cliente de e-mail. */
+  const documentoDaPrevia = useMemo(
+    () =>
+      `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><base target="_blank">` +
+      `<style>body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222}img{max-width:100%}</style>` +
+      `</head><body>${previa?.corpoHtml ?? ""}</body></html>`,
+    [previa]
+  );
 
   return (
     <>
@@ -195,9 +203,12 @@ export default function CartaEditor() {
             <span><strong>Assunto:</strong> {previa?.assunto || form.assunto || "—"}</span>
             <span>Valores de exemplo — no disparo, cada destinatário recebe os dele.</span>
           </div>
-          {/* O HTML é escrito por quem opera o portal (usuário autenticado),
-              e os VALORES das variáveis já vêm escapados do servidor. */}
-          <div dangerouslySetInnerHTML={{ __html: htmlDaPrevia }} />
+          {/* O corpo da carta é HTML de qualquer usuário autenticado — inclusive um OPERADOR, e quem abre
+              a carta pode ser um ADMIN. Injetado na página, um <img onerror> rodaria na sessão do admin e
+              cruzaria o limite de papel (criar usuário, trocar o SMTP). Por isso a prévia mora num iframe
+              com `sandbox=""`: nada de script, formulário, popup nem acesso à página ou aos cookies. Os
+              VALORES das variáveis já vêm escapados do servidor, e as imagens continuam aparecendo. */}
+          <iframe className="previa-corpo" title="Pré-visualização da carta" sandbox="" srcDoc={documentoDaPrevia} />
         </div>
       </div>
     </>

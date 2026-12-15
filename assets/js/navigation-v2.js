@@ -50,6 +50,7 @@ const menuData = {
                     ["Arquivo bancário (CNAB 400)", "tools/cobranca/cnab400/cnab400.html"],
                     ["Arquivo bancário (CNAB 240)", "tools/cobranca/cnab240/cnab240.html"],
                     ["Validador de CSV", "tools/dados/csv-validator/csv-validator.html"],
+                    ["Layout de arquivo (posicional e CSV)", "tools/dados/layout-arquivos/layout-arquivos.html"],
                     ["Validador de JSON", "tools/dados/json-validator/json_validator.html"]
                 ]
             },
@@ -152,6 +153,7 @@ export const searchItems = [
     ["Arquivo bancário (CNAB 240)", "cnab 240 arquivo bancario febraban lote segmento header trailer remessa retorno cobranca pagamento folha dda estrutura validador conferir linhas 240 posicoes santander 033 inter 077 pagamentos ted pix tributos gerar gerador boleto segmento p q a b j o", "tools/cobranca/cnab240/cnab240.html"],
     ["Padrões CNAB 240 e 400 (referência)", "cnab 240 400 padrao febraban diferenca tamanho linha lote segmento tipo registro header trailer layout banco regras preenchimento fontes manual", "pages/docs/padroes-cnab.html", true],
     ["Validador de CSV", "csv validador validar arquivo delimitador ponto e virgula cabecalho coluna layout importacao erro linha duplicada cpf cnpj invalido data valor decimal aspas rfc 4180 schema estrutura planilha", "tools/dados/csv-validator/csv-validator.html"],
+    ["Layout de arquivo (posicional e CSV)", "layout arquivo posicional tamanho fixo csv delimitado campos posicao inicial final tamanho decimal tipo documentar documentacao especificacao regras carga importacao sp_help sql server importar colunas planilha excel xlsx exportar validar arquivo cliente linha erro notacao cientifica zeros a esquerda cpf cnpj cep uf email data modelo cabecalho trailer filler brancos chave", "tools/dados/layout-arquivos/layout-arquivos.html"],
     ["Gerador de CSV por layout", "gerador csv carga titular contrato parcela layout recepcao modelo cabecalho exemplo arquivo", "tools/cobranca/arriba-csv-generator/csv-template-generator.html"],
     ["Gerador de dados fictícios", "massa de dados massa de teste dados ficticios fake cpf rg identidade cnpj nome telefone cep endereco email csv teste", "tools/cobranca/massa-dados/massa-dados.html"],
     ["Editor de cartas com variáveis", "carta modelo template variaveis campos editor criador documento mala direta", "tools/cobranca/modelo-carta-decoder/modelo-carta-builder.html"],

@@ -326,6 +326,45 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   `obrigatorio`. O **tipo** de cada coluna em `schemas.js` é inferido da convenção de nome
   (`Dt_*` = data, `Vl_*`/`Tx_*` = decimal, `Cpf_Cnpj`, `UF`, `Email`, `CEP`) — é
   inferência, não dicionário oficial, por isso a tela deixa ajustar e desligar cada regra.
+- **Layout de arquivo (posicional e CSV)** (`tools/dados/layout-arquivos/`, dez/2026): documenta o layout de um arquivo de
+  carga **como na planilha** (REGRAS em texto livre; um layout por tipo de registro, com a tabela Index/Campo/Tipo/Posição
+  inicial/Posição final/Tamanho/Decimal/Descrição/Exemplo formato/Valor (exemplo)/Complemento/destino/Campo chave e o
+  rodapé), valida o arquivo do cliente linha a linha e exporta. Três arquivos de JavaScript, como o CNAB:
+  `layout-logica.js` (**sem DOM**, com `scripts/tests/layout-arquivos.test.mjs`), `layout-exemplos.js` (projeto de
+  exemplo **fictício** e os arquivos de teste com defeito plantado) e `layout-arquivos.js` (só desenha). Tudo no
+  navegador, o arquivo **nunca** é enviado; os projetos ficam em `localStorage` (`arribaLayoutArquivos:projetos`, só
+  conveniência) e saem/entram por `.json`, que `normalizarProjeto` limpa (aceita só o que conhece).
+  - **O usuário digita só o Tamanho:** `calcularPosicoes` dá a inicial (final do anterior + 1) e a final (inicial +
+    tamanho − 1); tamanho 0 não ocupa posição; no CSV não há posição. **Valor (exemplo)** é o `MID` da linha colada
+    (fixo) ou o campo de mesmo Index (CSV, pelo parser RFC 4180 do Validador de CSV, que respeita aspas).
+  - **Regras de validação** (`validarValor`): campo vazio só reclama se for **chave**; filler nunca é conferido;
+    no CSV, valor maior que o Tamanho é erro (no posicional não se aplica); N aceita `,` ou `.` como decimal, exige as
+    casas do campo **quando há separador** (sem separador vale casa implícita) e recusa ponto de milhar; D confere o
+    calendário contra o *Exemplo formato* (`MM` depois de `HH` é minuto) ou, sem formato, contra os mais comuns;
+    CPF/CNPJ por contagem de dígitos **(erro)** e dígito verificador/pontuação **(aviso)**, CPF com `000` na frente
+    num campo de 14 é aceito; CEP 8 dígitos, UF e e-mail. **Deduzidas pelo nome** (`regraDoCampo`: CPF, CNPJ, CEP,
+    UF, e-mail) e trocáveis por campo na coluna *Conferência* — extra que **não** vai para o `.xlsx`.
+  - **Corrupção do Excel** é o que mais aparece em arquivo de cliente: **notação científica** (`2,87E+13`; exige o sinal
+    do expoente, para `12E5` continuar sendo um código) e **zeros à esquerda perdidos** (CPF/CNPJ/CEP com 1–2 dígitos a
+    menos, e código com *Exemplo formato* só de zeros) têm mensagem própria apontando o Excel.
+  - **Linha com tamanho/colunas errados gera UM erro e pula os campos dela** (os campos estariam deslocados e
+    inundariam o relatório de erro falso). Cabeçalho do CSV diferente dos nomes do layout é só aviso. O processamento é
+    em lotes que devolvem a vez ao navegador (`validarArquivo` é assíncrona): 20 mil linhas validam sem congelar; o
+    detalhe desenha 500 linhas e o relatório `.csv` leva todas.
+  - **Importar `sp_help`** (`importarSpHelp`): acha o bloco `Column_name`; lê **TAB** (grade do SSMS) ou **modo texto**
+    pelas posições do cabeçalho (separar por espaços perderia as células vazias de Prec/Scale). `Length` do `sp_help` é
+    em **bytes** (nvarchar ÷ 2) e `Prec` é o número de dígitos; decimal vira `N` de tamanho `Prec + 1` (a vírgula),
+    como `000000000000,00`. Colunas de controle (`RowId`, `Id*`, `Processar`, `Nome_Arquivo`) e calculadas saem
+    **desmarcadas**.
+  - **Exportação:** `montarPlanilhas` devolve as abas como matrizes (testáveis) e a tela só passa ao SheetJS (o mesmo
+    do construtor de consultas, com SRI, **só escreve**). O rodapé e o título da coluna de destino seguem a descrição
+    do modelo, **não a planilha real** (que não está no repositório): conferir contra ela. O título da coluna de
+    destino é **dado do projeto** (`rotuloDestino`), não constante: assim o repositório continua sem nome de produto e
+    quem usa escreve o nome do seu sistema.
+  - **Tela:** `npm run layout-arquivos` (`scripts/conferir-layout-arquivos.mjs`, roda no CI) percorre os dois casos —
+    posicional (editar, reordenar, validar o exemplo com defeitos, 5 mil linhas, relatório) e CSV por `sp_help`
+    (importar, validar em ISO-8859-1, `.xlsx`, `.json`, recarregar) — **sob a CSP aplicada**, com checagem de que um
+    valor `<img onerror>` do arquivo aparece como texto. Tudo da tela entra por `textContent`/`value`.
 - **Base64** (`tools/dados/base64-pdf/` e `decodificador/`): decode 100% no browser.
   `base64-pdf` extrai Base64 embutido em JSON automaticamente (detecta por magic bytes
   `%PDF`). `decodificador/` é o conversor universal (Base64, URL, HTML entities, hex,
@@ -636,6 +675,7 @@ Entregue e funcionando:
 - CNAB 240: conferência de estrutura (qualquer banco), layouts do Santander (cobrança) e do Inter (pagamentos) com validação de campos e geração, e página de referência dos padrões 240 e 400.
 - Validador de CSV e gerador de CSV compartilhando a mesma fonte de layouts.
 - Utilitários de dados: JSON, hash, CSV↔JSON, Base64→PDF, decodificador universal.
+- Layout de arquivo (posicional e CSV): documentar o layout como na planilha, importar campos de um `sp_help`, validar o arquivo do cliente linha a linha (inclusive notação científica e zeros perdidos pelo Excel) e exportar para `.xlsx`, modelo e `.json`.
 - Rede e diagnóstico: "Meu IP, navegador e sistema" e "Conferir DNS e e-mail de um domínio"
   (registros esperados, SPF, DKIM, DMARC), tudo pelo navegador.
 - Massa de dados fictícios e decodificador/criador de modelo de carta.

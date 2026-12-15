@@ -524,6 +524,12 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
   de 1**: o lote vira uma mensagem só, então `{{nome}}` fica vazio quando há mais de um
   destinatário. `SMTP_MODO_TESTE=1` grava `.eml` em `dados/saida/` em vez de mandar pela
   rede — é como o fluxo é testado sem servidor.
+  **O corpo da carta é HTML de qualquer usuário autenticado, não só do admin** (`OPERADOR` também cria e edita
+  carta; só `ADMIN` cria usuário e mexe no SMTP). Por isso a prévia **nunca** entra na página do portal: mora num
+  `<iframe sandbox="" srcDoc=…>` (`CartaEditor.tsx`). Era `dangerouslySetInnerHTML`, e um operador conseguia gravar
+  `<img onerror=…>` que rodava na sessão do admin ao abrir a carta e criava uma conta ADMIN (reproduzido com o app
+  no ar, antes e depois). Tela nova que mostre HTML de carta, de e-mail enviado ou de qualquer campo digitado por
+  outro usuário usa o mesmo iframe — não `dangerouslySetInnerHTML`.
 - **Cabeçalhos de segurança** (`vercel.json`, nov/2026): `nosniff`, `Referrer-Policy`,
   `Permissions-Policy` (câmera, microfone, localização desligados), HSTS, `X-Frame-Options:
   SAMEORIGIN` e a **CSP completa, aplicada** (`Content-Security-Policy`, cinco regras por caminho — ver o fim

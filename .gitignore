@@ -28,6 +28,11 @@ desktop.ini
 .DS_Store
 Thumbs.db
 
+# Bancos locais (SQLite do comunicados, dev.db do Prisma): contêm destinatários e a senha do SMTP cifrada
+*.db
+*.sqlite
+*.sqlite3
+
 # Front / build
 dist/
 .vercel/

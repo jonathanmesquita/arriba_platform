@@ -329,6 +329,7 @@ O `SECURITY.md` manda quem achar uma falha usar **Security → Report a vulnerab
 
 - **Onde:** repositório → Settings → Code security → *Private vulnerability reporting* → Enable. Na mesma tela, vale ligar o *Dependabot alerts* e o *Dependabot security updates*: o `dependabot.yml` cuida das atualizações de versão, e os alertas de vulnerabilidade são ligados à parte.
 - **Também confirmar:** os prazos do `SECURITY.md` (5 dias para confirmar, 15 para avaliar) são de boa-fé e foram escritos sem consultar você — ajuste ao que você consegue cumprir.
+- **Reconferido em 11/12/2026:** os dois continuam desligados (relato privado e *Dependabot alerts*). O custo de deixar assim já apareceu: `npm audit` achou nos dois apps **8 e 7 avisos** (cinco deles corrigíveis só no lockfile) que nenhum alerta transformou em PR, porque o `dependabot.yml` só sobe versões diretas. Sem os alertas, vulnerabilidade em dependência indireta só aparece se alguém rodar `npm audit`.
 - **Solução:** _(ligar as opções acima? prazos do jeito que estão?)_
 
 ---

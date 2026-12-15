@@ -125,3 +125,6 @@ jobs:
       - name: CSP, controle negativo (sem as exceções as telas excepcionais têm de falhar)
         working-directory: scripts
         run: npm run csp:controle
+      - name: Layout de arquivo (os dois casos de uso na tela, com a CSP aplicada)
+        working-directory: scripts
+        run: npm run layout-arquivos

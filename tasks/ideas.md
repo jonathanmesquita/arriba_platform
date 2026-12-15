@@ -18,4 +18,9 @@ Sem compromisso e sem formato rígido. Promover para `backlog.md` quando virar t
 - Mascote com 9 estados emocionais. O sapo pixelado atual é laranja e já tem estados; o
   pedido original fala em sapo verde — conferir com a paleta antes.
 - Hero em pixel art com personagem correndo pela tela.
-
+- Layout de arquivo: **importar a planilha `.xlsx`** do modelo para criar o projeto (hoje só `.json`) — exige o leitor do
+  SheetJS, que é a parte da biblioteca com aviso público (ver o item do SheetJS no backlog).
+- Layout de arquivo: conferir **header e trailer** de verdade (contagem de registros e soma de valores do rodapé contra
+  o arquivo), em vez de só poder ignorá-los.
+- Layout de arquivo: conferir **relacionamento entre arquivos** (todo `ID_CONTRATO` de Títulos existe em Contratos) lendo
+  dois arquivos de uma vez.

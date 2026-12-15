@@ -159,7 +159,7 @@ arriba_platform/
 ├─ index.html                 # Home: menu, search and tool shortcuts
 ├─ tools/
 │  ├─ cobranca/               # CNAB 400 and 240, CSV generator, test data, SQL tools, letter templates
-│  ├─ dados/                  # CSV/JSON validators, converters, decoder, web editor, API console
+│  ├─ dados/                  # CSV/JSON validators, file-layout documenter and validator, converters, decoder, web editor, API console
 │  └─ rede/                   # DNS and e-mail checker, device and IP info
 ├─ pages/                     # about, case studies, guides, CNAB standards reference, admin
 ├─ apps/                      # standalone apps with their own backend (not deployed with the site)

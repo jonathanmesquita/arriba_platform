@@ -14,6 +14,9 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] README do comunicados: avisar que `#` no valor do `.env` corta a senha 🔽 baixa #area/comunicados #esforco/p 🤖
   - Contexto: com `SEED_ADMIN_PASSWORD=SenhaDeTeste#2026x`, o carregador trata o `#` como comentário e a senha do admin vira `SenhaDeTeste`, sem aviso (achado ao testar). A correção é escrever o valor entre aspas ou evitar `#` — e o seed poderia recusar senha que o `.env` cortou
 
+- [ ] Conferir o `.xlsx` do Layout de arquivo contra a planilha real de documentação 📅 2026-12-15 🔼 média #area/ferramentas #esforco/p 🤖
+  - Contexto: a exportação foi montada pela **descrição** do modelo (aba REGRAS e, por layout, a tabela de 13 colunas, o rodapé "Sistema | Nome do sistema | Cliente" e "Arquivo | Nome | Código | Nome do arquivo | Tamanho do registro | Formato"); a planilha real não está no repositório. Abrir o `.xlsx` gerado ao lado da planilha e ajustar `montarPlanilhas` (`layout-logica.js`) no que divergir: ordem das colunas, onde fica o rodapé, como o "Campo chave" aparece (hoje `X`), se o delimitado leva posições
+  - Também testar com o `sp_help` **real** de uma tabela de carga (o exemplo é fictício) e com um arquivo de cliente de verdade, **sem commitar** nenhum dos dois
 - [ ] Decidir o que fazer com `assets/icons/favicon_old.ico` 📅 2026-11-16 🔽 baixa #area/site #esforco/p 🤖
   - Contexto: é o ícone cinza anterior, renomeado pelo dono ao subir o novo; nenhuma página o referencia (conferido com grep)
   - Ação: apagar, se a cópia não for mais necessária — o git guarda o arquivo de qualquer forma
@@ -48,7 +51,7 @@ Trabalho futuro já entendido. Formato em [README.md](README.md).
 - [ ] Laboratório: decidir entre dar conteúdo às quatro páginas ou apagá-las 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖
   - Contexto: `pages/lab/**` (4 páginas) dizem "área futura" e "ideia inicial"; para quem avalia o portfólio parece projeto parado. Em 20/11 saíram do menu, da busca e da barra da home; os arquivos ficaram
   - Ação: ou cada lab ganha um experimento de verdade (o "Portfólio em pixel art" tem a ideia mais concreta), ou os arquivos são apagados (conferir com `grep` antes) e o histórico do git guarda
-- [ ] Decidir o que fazer com o SheetJS 0.18.5 do construtor de consultas 📅 2026-12-04 🔽 baixa #area/infra #esforco/p 🤖
+- [ ] Decidir o que fazer com o SheetJS 0.18.5 (construtor de consultas **e Layout de arquivo**) 📅 2026-12-04 🔽 baixa #area/infra #esforco/p 🤖
   - Contexto: é a última versão publicada no npm; as seguintes saem só do CDN do próprio SheetJS. Os avisos públicos de falha dessa série são do **leitor** de planilha (`XLSX.read`), e a tela só **escreve** (`json_to_sheet`, `writeFile`) — não lê arquivo de ninguém, então não está exposta. Bootstrap, Font Awesome e AlaSQL já estão em dia (4/12); o Font Awesome 7.x é troca de versão maior e não entra de passagem
   - Ação: ou manter assim (e trocar a biblioteca antes de qualquer leitura de `.xlsx` enviado), ou servir o SheetJS do CDN dele com hash SRI, ou tirar a exportação para `.xlsx` e ficar com o CSV, que a tela já gera
 - [ ] Páginas de trecho (`pages/**`) sem prévia de compartilhamento própria 📅 2026-11-20 🔽 baixa #area/site #esforco/m 🤖

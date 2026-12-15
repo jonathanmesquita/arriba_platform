@@ -92,6 +92,31 @@ export const KNOWLEDGE_BASE = [
     linkManual: "/tools/dados/csv-validator/csv-validator.html"
   },
   {
+    id: "layout-arquivo",
+    titulo: "Documentar o layout de um arquivo e validar o arquivo do cliente",
+    produto: "Ferramentas",
+    categoria: "Dados",
+    palavrasChave: ["layout", "posicional", "csv", "campos", "posicao", "sp_help", "excel", "planilha", "carga", "arquivo"],
+    perguntaExemplo: "Como documento o layout de um arquivo posicional e confiro o arquivo que o cliente mandou?",
+    caminhoTela: "Ferramentas › Validar arquivos › Layout de arquivo (posicional e CSV)",
+    resumo:
+      "Monta o layout como na planilha de documentação — regras, tabela de campos e rodapé — e confere o arquivo " +
+      "do cliente linha a linha. As posições se calculam sozinhas (você digita só o tamanho), os campos podem vir " +
+      "de um sp_help do SQL Server e o resultado sai em Excel. Tudo roda no navegador: o arquivo não é enviado.",
+    passos: [
+      "Em Projeto e regras, descreva o arquivo (tipo, nome, ordem de processamento, relacionamentos).",
+      "Em Layouts e campos, adicione os campos ou importe de um sp_help; cole uma linha de exemplo para ver o valor de cada campo.",
+      "Em Validar arquivo, escolha o layout, solte o arquivo (ISO-8859-1 ou UTF-8) e veja o resumo e o detalhe dos problemas.",
+      "Em Exportar, baixe o Excel do projeto, o arquivo-modelo ou o relatório de erros."
+    ],
+    checklist: [
+      "A soma dos tamanhos tem de fechar o Tamanho do registro (layout fixo)",
+      "Notação científica (2,87E+13) e CPF/CEP sem zero à esquerda indicam que o arquivo passou pelo Excel",
+      "Campo chave vazio é erro; filler não é conferido"
+    ],
+    linkManual: "/tools/dados/layout-arquivos/layout-arquivos.html"
+  },
+  {
     id: "base64-pdf",
     titulo: "Transformar Base64 em PDF",
     produto: "Ferramentas",

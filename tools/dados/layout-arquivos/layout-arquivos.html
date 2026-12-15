@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Layout de arquivo (posicional e CSV) - Arriba Platform</title>
+  <link rel="canonical" href="https://arriba.jm.dev.br/tools/dados/layout-arquivos/layout-arquivos.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Arriba Platform" />
+  <meta property="og:title" content="Layout de arquivo (posicional e CSV) - Arriba Platform" />
+  <meta property="og:description" content="Documente o layout de um arquivo de carga (posicional ou CSV), valide o arquivo do cliente linha a linha e exporte para Excel. Tudo no navegador." />
+  <meta property="og:url" content="https://arriba.jm.dev.br/tools/dados/layout-arquivos/layout-arquivos.html" />
+  <meta property="og:image" content="https://arriba.jm.dev.br/assets/img/capas-wallpaper-menus/arriba-hero-bg.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="description" content="Monte o layout de um arquivo de carga (posicional ou CSV) como na planilha de documentação, importe os campos de um sp_help, valide o arquivo do cliente e exporte para Excel. Processamento 100% local." />
+  <link rel="icon" href="/assets/icons/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" />
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/utilitarios.css" />
+  <link rel="stylesheet" href="layout-arquivos.css" />
+
+  <!-- SheetJS só para escrever o .xlsx (a mesma versão e o mesmo hash do construtor de consultas). -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <a href="../../../index.html" class="brand">ARRIBA</a>
+    <a href="../../../index.html" class="back-link">← Voltar para plataforma</a>
+  </header>
+
+  <section class="hero">
+    <div class="container-page">
+      <span class="kicker">Documentação · Validação</span>
+      <h1>Layout de arquivo (posicional e CSV)</h1>
+      <p>
+        Documente o layout de um arquivo de carga como na planilha: <strong>regras</strong>, a tabela de campos
+        (posições calculadas sozinhas) e o rodapé. Cole uma linha de exemplo e veja o valor de cada campo, importe
+        os campos de um <strong>sp_help</strong> do SQL Server, <strong>valide o arquivo do cliente</strong> linha a
+        linha e baixe tudo em Excel. Os arquivos têm dado pessoal: o processamento é 100% local, nada é enviado
+        para servidor.
+      </p>
+      <div class="hero-links">
+        <a href="../csv-validator/csv-validator.html">Validador de CSV →</a>
+        <a href="../../cobranca/arriba-csv-generator/csv-template-generator.html">Gerador de CSV →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-page layout">
+    <aside class="panel sidebar" aria-label="Projetos e seções">
+      <p class="side-title">Projeto</p>
+      <label for="projetoSelect" class="hint">Projeto aberto</label>
+      <select class="form-select" id="projetoSelect"></select>
+      <div class="actions actions-compacto">
+        <button type="button" class="btn-arriba btn-light-arriba" id="btnNovoProjeto"><i class="fa-solid fa-plus me-2"></i>Novo</button>
+        <button type="button" class="btn-arriba btn-light-arriba" id="btnExcluirProjeto"><i class="fa-solid fa-trash me-2"></i>Excluir</button>
+      </div>
+      <div class="actions actions-compacto">
+        <button type="button" class="btn-arriba btn-light-arriba" id="btnExportarJson"><i class="fa-solid fa-file-export me-2"></i>Salvar .json</button>
+        <button type="button" class="btn-arriba btn-light-arriba" id="btnImportarJson"><i class="fa-solid fa-file-import me-2"></i>Abrir .json</button>
+        <input type="file" id="jsonInput" class="hidden" accept=".json,application/json" />
+      </div>
+      <button type="button" class="btn-arriba btn-outline-arriba btn-largo" id="btnExemplo"><i class="fa-solid fa-flask me-2"></i>Carregar projeto de exemplo</button>
+      <p class="hint u-mt-10" id="estadoSalvo" role="status">Nada salvo ainda.</p>
+
+      <p class="side-title">Seções</p>
+      <nav class="secoes" aria-label="Seções do módulo">
+        <button type="button" class="secao-link" data-ir="regras">1. Projeto e regras</button>
+        <button type="button" class="secao-link" data-ir="layouts">2. Layouts e campos</button>
+        <button type="button" class="secao-link" data-ir="validar">3. Validar arquivo</button>
+        <button type="button" class="secao-link" data-ir="exportar">4. Exportar</button>
+      </nav>
+
+      <div class="nota">
+        Os projetos ficam <strong>só neste navegador</strong> (localStorage). Para levar para outro computador, use
+        <em>Salvar .json</em> e <em>Abrir .json</em>.
+      </div>
+    </aside>
+
+    <main class="main-stack">
+      <!-- 1. REGRAS -->
+      <section class="panel card-section" id="secao-regras" data-secao="regras">
+        <h2>1. Projeto e regras</h2>
+        <p class="hint">As regras do projeto, em texto livre — a aba REGRAS da planilha.</p>
+        <div class="grade-form">
+          <div>
+            <label for="projetoNome">Nome do projeto</label>
+            <input type="text" class="form-control" id="projetoNome" autocomplete="off" />
+          </div>
+          <div>
+            <label for="rotuloDestino">Título da coluna de destino</label>
+            <input type="text" class="form-control" id="rotuloDestino" autocomplete="off" />
+            <span class="hint">Como a coluna do sistema de destino se chama na sua planilha (ex.: o nome do seu sistema). Aparece na tabela e no Excel.</span>
+          </div>
+        </div>
+        <div class="grade-form" id="formRegras"></div>
+      </section>
+
+      <!-- 2. LAYOUTS -->
+      <section class="panel card-section hidden" id="secao-layouts" data-secao="layouts">
+        <h2>2. Layouts e campos</h2>
+        <p class="hint">Um layout para cada tipo de registro ou de arquivo. Digite só o <strong>Tamanho</strong>: as posições se calculam sozinhas.</p>
+
+        <div class="abas" id="abasLayouts" role="tablist" aria-label="Layouts do projeto"></div>
+        <div class="actions actions-compacto">
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnNovoLayout"><i class="fa-solid fa-plus me-2"></i>Novo layout</button>
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnDuplicarLayout"><i class="fa-regular fa-copy me-2"></i>Duplicar</button>
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnExcluirLayout"><i class="fa-solid fa-trash me-2"></i>Excluir layout</button>
+        </div>
+
+        <div id="editorLayout" class="hidden">
+          <div class="grade-form u-mt-18">
+            <div>
+              <label for="layoutNome">Nome do layout</label>
+              <input type="text" class="form-control" id="layoutNome" autocomplete="off" />
+            </div>
+            <div>
+              <label for="layoutFormato">Formato do arquivo</label>
+              <select class="form-select" id="layoutFormato"></select>
+            </div>
+            <div id="blocoSeparador">
+              <label for="layoutSeparador">Separador</label>
+              <select class="form-select" id="layoutSeparador">
+                <option value=";">Ponto e vírgula ( ; )</option>
+                <option value=",">Vírgula ( , )</option>
+                <option value="|">Barra vertical ( | )</option>
+                <option value="&#9;">Tabulação</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-arriba btn-red-arriba" id="btnAddCampo"><i class="fa-solid fa-plus me-2"></i>Adicionar campo</button>
+            <button type="button" class="btn-arriba btn-light-arriba" id="btnAddFiller"><i class="fa-solid fa-ellipsis me-2"></i>Adicionar Filler/Brancos</button>
+            <button type="button" class="btn-arriba btn-outline-arriba" id="btnImportarSql"><i class="fa-solid fa-database me-2"></i>Importar do sp_help</button>
+          </div>
+
+          <div class="table-wrap u-mt-14">
+            <table class="tabela-campos" id="tabelaCampos">
+              <caption class="visually-hidden">Campos do layout</caption>
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="hint u-mt-10" id="semCampos">Este layout ainda não tem campos. Adicione um, ou importe de um sp_help.</p>
+
+          <h3 class="u-mt-18">Linha de exemplo</h3>
+          <p class="hint">Cole <strong>uma linha</strong> do arquivo: a coluna <em>Valor (exemplo)</em> mostra o que cada campo extrai dela, como o MID da planilha.</p>
+          <textarea id="linhaExemplo" class="form-control mono-area" rows="2" spellcheck="false" placeholder="Cole aqui uma linha do arquivo"></textarea>
+
+          <h3 class="u-mt-18">Rodapé do layout</h3>
+          <div class="grade-form" id="formRodape"></div>
+          <div class="validation-msg hidden" id="avisoTamanho" role="alert"></div>
+        </div>
+      </section>
+
+      <!-- 3. VALIDAR -->
+      <section class="panel card-section hidden" id="secao-validar" data-secao="validar">
+        <h2>3. Validar arquivo</h2>
+        <p class="hint">Escolha o layout, solte o arquivo (ISO-8859-1 ou UTF-8) e veja o que está errado antes de importar.</p>
+
+        <div class="grade-form">
+          <div>
+            <label for="validarLayout">Layout</label>
+            <select class="form-select" id="validarLayout"></select>
+          </div>
+          <div>
+            <label for="codificacao">Codificação do arquivo</label>
+            <select class="form-select" id="codificacao">
+              <option value="auto">Detectar (UTF-8 ou ISO-8859-1)</option>
+              <option value="iso-8859-1">ISO-8859-1</option>
+              <option value="utf-8">UTF-8</option>
+            </select>
+          </div>
+        </div>
+        <div class="opcoes-linha">
+          <label class="opcao"><input type="checkbox" id="optCabecalho"><span>A primeira linha é cabeçalho</span></label>
+          <label class="opcao"><input type="checkbox" id="optRodape"><span>A última linha é rodapé (trailer)</span></label>
+        </div>
+
+        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Escolher o arquivo para validar">
+          <i class="fa-solid fa-file-lines"></i> <span id="dropTexto">Arraste o arquivo (.txt ou .csv) ou clique para escolher</span>
+          <input type="file" id="arquivoInput" class="hidden" accept=".txt,.csv,.tsv,.dat,text/plain,text/csv" />
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-arriba btn-red-arriba" id="btnValidar"><i class="fa-solid fa-circle-check me-2"></i>Validar</button>
+          <button type="button" class="btn-arriba btn-outline-arriba hidden" id="btnArquivoExemplo"><i class="fa-solid fa-flask me-2"></i>Usar arquivo de exemplo (com defeitos)</button>
+        </div>
+        <div class="barra hidden" id="barra" role="progressbar" aria-label="Progresso da validação" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="barra-preenchida" id="barraPreenchida"></div></div>
+        <div class="validation-msg" id="msgValidar" role="status">Escolha o layout e o arquivo.</div>
+        <ul class="defeitos hidden" id="defeitosExemplo"></ul>
+
+        <div id="resultado" class="hidden">
+          <h3 class="u-mt-18">Resumo</h3>
+          <div class="summary-grid" id="resumo"></div>
+          <div class="nota hidden" id="notasValidacao"></div>
+
+          <h3 class="u-mt-18">Erros por campo</h3>
+          <div class="table-wrap table-wrap-baixa"><table class="csv-table" id="tabelaPorCampo"><thead><tr><th>Campo</th><th>Erros</th><th>Avisos</th></tr></thead><tbody></tbody></table></div>
+
+          <h3 class="u-mt-18">Detalhe dos problemas</h3>
+          <div class="opcoes-linha">
+            <label for="filtroGravidade" class="hint">Mostrar</label>
+            <select class="form-select filtro" id="filtroGravidade">
+              <option value="todos">Erros e avisos</option>
+              <option value="erro">Só erros</option>
+              <option value="aviso">Só avisos</option>
+            </select>
+            <button type="button" class="btn-arriba btn-dark-arriba" id="btnRelatorio"><i class="fa-solid fa-file-arrow-down me-2"></i>Baixar relatório (.csv)</button>
+          </div>
+          <div class="table-wrap u-mt-10"><table class="csv-table" id="tabelaDetalhe"><thead><tr><th>Linha</th><th>Campo</th><th>Valor</th><th>Problema</th></tr></thead><tbody></tbody></table></div>
+          <p class="hint u-mt-10" id="limiteDetalhe"></p>
+        </div>
+      </section>
+
+      <!-- 4. EXPORTAR -->
+      <section class="panel card-section hidden" id="secao-exportar" data-secao="exportar">
+        <h2>4. Exportar</h2>
+        <p class="hint">Tudo é gerado aqui no navegador.</p>
+
+        <h3>Planilha do projeto (.xlsx)</h3>
+        <p class="hint">A aba REGRAS e uma aba por layout, com as colunas e o rodapé do modelo.</p>
+        <div class="actions">
+          <button type="button" class="btn-arriba btn-red-arriba" id="btnXlsx"><i class="fa-solid fa-file-excel me-2"></i>Baixar Excel do projeto</button>
+        </div>
+
+        <h3 class="u-mt-18">Arquivo-modelo de um layout</h3>
+        <p class="hint">Para layout delimitado: o cabeçalho do CSV. Para layout fixo: uma linha-modelo com o tamanho certo (usa o <em>Exemplo formato</em> de cada campo).</p>
+        <div class="grade-form">
+          <div>
+            <label for="modeloLayout">Layout</label>
+            <select class="form-select" id="modeloLayout"></select>
+          </div>
+          <div>
+            <label for="modeloCodificacao">Codificação do arquivo gerado</label>
+            <select class="form-select" id="modeloCodificacao">
+              <option value="iso-8859-1">ISO-8859-1</option>
+              <option value="utf-8">UTF-8</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-arriba btn-dark-arriba" id="btnModelo"><i class="fa-solid fa-file-arrow-down me-2"></i>Baixar arquivo-modelo</button>
+        </div>
+
+        <h3 class="u-mt-18">Backup do projeto (.json)</h3>
+        <div class="actions">
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnJson"><i class="fa-solid fa-file-export me-2"></i>Baixar .json do projeto</button>
+        </div>
+        <div class="validation-msg" id="msgExportar" role="status">Pronto para exportar.</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Importar campos de um sp_help -->
+  <dialog id="dialogSql" aria-labelledby="dialogSqlTitulo">
+    <div class="dialogo-corpo">
+      <h2 id="dialogSqlTitulo">Importar do sp_help</h2>
+      <p class="hint">No SQL Server, rode <code>sp_help NomeDaTabela</code>, copie o resultado (com o cabeçalho <code>Column_name</code>) e cole abaixo.</p>
+      <label for="sqlTexto">Resultado do sp_help</label>
+      <textarea id="sqlTexto" class="form-control mono-area" rows="7" spellcheck="false"></textarea>
+      <label for="sqlTabela" class="u-mt-10">Tabela de destino (opcional)</label>
+      <input type="text" class="form-control" id="sqlTabela" autocomplete="off" placeholder="ex.: TABELA" />
+      <span class="hint">Se preenchida, o campo Destino de cada linha sai como "TABELA &gt; Coluna".</span>
+      <div class="actions">
+        <button type="button" class="btn-arriba btn-red-arriba" id="btnLerSql">Ler colunas</button>
+      </div>
+      <div class="validation-msg hidden" id="msgSql" role="status"></div>
+      <div id="listaSql" class="hidden">
+        <p class="hint u-mt-10">Desmarque o que não deve entrar no layout. As colunas de controle (RowId, Id*, Processar, Nome_Arquivo) já vêm desmarcadas.</p>
+        <div class="table-wrap table-wrap-baixa"><table class="csv-table" id="tabelaSql"><thead><tr><th><input type="checkbox" id="sqlTodas" aria-label="Marcar ou desmarcar todas"></th><th>Coluna</th><th>Tipo no SQL</th><th>Vira</th><th>Observação</th></tr></thead><tbody></tbody></table></div>
+        <div class="opcoes-linha u-mt-10">
+          <label class="opcao"><input type="radio" name="sqlModo" value="adicionar" checked><span>Adicionar ao final dos campos</span></label>
+          <label class="opcao"><input type="radio" name="sqlModo" value="substituir"><span>Substituir os campos atuais</span></label>
+        </div>
+      </div>
+      <div class="actions dialogo-acoes">
+        <button type="button" class="btn-arriba btn-dark-arriba" id="btnUsarSql" disabled>Adicionar campos</button>
+        <button type="button" class="btn-arriba btn-light-arriba" id="btnFecharSql">Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="layout-arquivos.js"></script>
+  <script type="module" src="../../../assets/js/tema-init.js"></script>
+</body>
+
+</html>

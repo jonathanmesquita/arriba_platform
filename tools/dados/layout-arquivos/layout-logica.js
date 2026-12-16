@@ -672,33 +672,81 @@ export function nomeDeAba(nome, usados) {
 }
 
 /**
- * Abas da planilha no formato do modelo: REGRAS + uma aba por layout (tabela de campos e rodapé).
+ * Célula com fórmula: o Excel recalcula ao abrir; `v` é o valor já calculado aqui (para quem só pré-visualiza).
+ * O tipo (`t`: n = número, s = texto) vai explícito, senão o SheetJS grava o resultado de toda fórmula como texto.
+ */
+const formula = (f, v) => ({ f, v, t: typeof v === "number" ? "n" : "s" });
+
+/**
+ * Aba REGRAS no jeito da planilha de documentação: tudo na coluna B (a A é só margem) — "Rótulo: valor" nos três
+ * primeiros itens e, nos demais, um título seguido do texto.
+ */
+function linhasDeRegras(projeto) {
+  const r = projeto.regras || {};
+  const bloco = (titulo, texto) => [[], ["", titulo], ["", texto ?? ""]];
+  return [
+    ["", `Projeto: ${projeto.nome}`],
+    ["", `Tipo de arquivo: ${r.tipoArquivo ?? ""}`],
+    ["", `Arquivo: ${r.padraoNome ?? ""}`],
+    ["", `Seleção de dados: ${r.selecaoDados ?? ""}`],
+    ...bloco("Regra de remessas", r.regraRemessa),
+    ...bloco("Ordem de processamento dos arquivos", r.ordemProcessamento),
+    ...bloco("Associação de tipos (relacionamento entre os registros)", r.relacionamentos),
+    ...bloco("Header e Trailer", r.headerTrailer)
+  ];
+}
+
+/**
+ * Abas da planilha, seguindo as planilhas de documentação de layout:
+ *  - REGRAS (ver linhasDeRegras) e uma aba por layout, com o NOME DO LAYOUT na aba;
+ *  - a tabela de campos começa na linha 1 (sem título nem linha em branco antes);
+ *  - no layout fixo as posições são FÓRMULAS (inicial = final do anterior + 1; final = inicial + tamanho - 1), como
+ *    na planilha: mudou o Tamanho no Excel, o resto se recalcula;
+ *  - a linha de exemplo colada vai na célula do cabeçalho da coluna "Valor (exemplo)" (J1), e cada valor é uma
+ *    fórmula sobre ela: MID($J$1;inicial;tamanho) no fixo e, no delimitado, o truque de SUBSTITUTE/REPT que separa
+ *    pelo delimitador. Sem linha de exemplo, J1 fica com o título da coluna e os valores vazios;
+ *  - depois da tabela, o rodapé (Sistema; Arquivo).
+ * Uma célula com fórmula é um objeto {f, v, t}; as demais, valores simples.
  * @returns {{nome:string, linhas:any[][], larguras:number[]}[]}
  */
 export function montarPlanilhas(projeto) {
   const usados = new Set(["regras"]);
-  const abas = [];
-
-  const linhasRegras = [["REGRAS"], [], ["Projeto", projeto.nome]];
-  for (const [chave, rotulo] of CAMPOS_REGRAS) linhasRegras.push([rotulo, projeto.regras?.[chave] ?? ""]);
-  abas.push({ nome: "REGRAS", linhas: linhasRegras, larguras: [44, 110] });
+  const abas = [{ nome: "REGRAS", linhas: linhasDeRegras(projeto), larguras: [3, 120] }];
 
   const destino = projeto.rotuloDestino || "Destino";
   for (const layout of projeto.layouts) {
     const fixo = layout.formato !== "delimitado";
     const posicoes = calcularPosicoes(layout.campos);
+    const temLinha = Boolean(String(layout.linhaExemplo || "").trim());
     const valores = extrairValores(layout, layout.linhaExemplo);
-    const linhas = [[layout.nome], []];
-    linhas.push(["Index", "Campo", "Tipo", "Posição inicial", "Posição final", "Tamanho", "Decimal", "Descrição",
-      "Exemplo formato", "Valor (exemplo)", "Complemento", destino, "Campo chave"]);
+    // Fórmula de posição só quando todos os campos têm tamanho: com um tamanho vazio a cadeia "final + 1" quebraria.
+    const comFormulaDePosicao = fixo && layout.campos.every((c) => inteiroOuZero(c.tamanho) > 0);
+    const sep = layout.separador || ";";
+    const sepFormula = sep === "\t" ? "CHAR(9)" : `"${sep.replace(/"/g, '""')}"`;
+
+    const linhas = [[
+      "Index", "Campo", "Tipo", "Posição inicial", "Posição final", "Tamanho", "Decimal", "Descrição",
+      "Exemplo formato", temLinha ? layout.linhaExemplo.replace(/[\r\n]+$/, "") : "Valor (exemplo)", "Complemento", destino, "Campo chave"
+    ]];
     layout.campos.forEach((c, i) => {
-      linhas.push([
-        i + 1, c.nome, c.tipo,
-        fixo ? posicoes[i].inicial ?? "" : "", fixo ? posicoes[i].final ?? "" : "",
-        inteiroOuZero(c.tamanho) || "", c.decimal ?? "", c.descricao, c.exemploFormato,
-        valores[i] ?? "", c.complemento, c.destino, c.chave ? "X" : ""
-      ]);
+      const linha = i + 2; // linha do Excel (a 1 é o cabeçalho)
+      let inicial = fixo ? posicoes[i].inicial ?? "" : "";
+      let final = fixo ? posicoes[i].final ?? "" : "";
+      if (comFormulaDePosicao) {
+        if (i > 0) inicial = formula(`E${linha - 1}+1`, inicial);
+        final = formula(`D${linha}+F${linha}-1`, final);
+      }
+      let valor = "";
+      if (temLinha) {
+        const v = valores[i] ?? "";
+        valor = fixo
+          ? formula(`MID($J$1,D${linha},F${linha})`, v)
+          : formula(`TRIM(MID(SUBSTITUTE($J$1,${sepFormula},REPT(" ",300)),(A${linha}-1)*300+1,300))`, v.trim());
+      }
+      linhas.push([i + 1, c.nome, c.tipo, inicial, final, inteiroOuZero(c.tamanho) || "", c.decimal ?? "", c.descricao,
+        c.exemploFormato, valor, c.complemento, c.destino, c.chave ? "X" : ""]);
     });
+
     const r = layout.rodape || novoRodape();
     linhas.push([]);
     linhas.push(["Sistema", "Nome do sistema", "Cliente"]);
@@ -707,7 +755,7 @@ export function montarPlanilhas(projeto) {
     linhas.push(["Arquivo", "Nome", "Código", "Nome do arquivo", "Tamanho do registro", "Formato", ...(fixo ? [] : ["Separador"])]);
     linhas.push(["", r.arquivoNome, r.arquivoCodigo, r.nomeArquivo, fixo ? tamanhoEsperadoDoRegistro(layout) || "" : "",
       ROTULO_FORMATO[layout.formato] || "Fixo", ...(fixo ? [] : [layout.separador || ";"])]);
-    abas.push({ nome: nomeDeAba(layout.nome, usados), linhas, larguras: [8, 28, 7, 14, 13, 10, 9, 40, 22, 26, 30, 32, 12] });
+    abas.push({ nome: nomeDeAba(layout.nome, usados), linhas, larguras: [6, 30, 5, 14, 12, 9, 8, 50, 22, 40, 30, 32, 12] });
   }
   return abas;
 }

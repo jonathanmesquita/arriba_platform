@@ -357,10 +357,18 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
     como `000000000000,00`. Colunas de controle (`RowId`, `Id*`, `Processar`, `Nome_Arquivo`) e calculadas saem
     **desmarcadas**.
   - **Exportação:** `montarPlanilhas` devolve as abas como matrizes (testáveis) e a tela só passa ao SheetJS (o mesmo
-    do construtor de consultas, com SRI, **só escreve**). O rodapé e o título da coluna de destino seguem a descrição
-    do modelo, **não a planilha real** (que não está no repositório): conferir contra ela. O título da coluna de
-    destino é **dado do projeto** (`rotuloDestino`), não constante: assim o repositório continua sem nome de produto e
-    quem usa escreve o nome do seu sistema.
+    do construtor de consultas, com SRI, **só escreve**). O formato segue o de planilhas de referência (só a
+    **estrutura** foi usada; nada delas entra aqui): **REGRAS** tudo na coluna B (a A é margem estreita); por layout,
+    **cabeçalho na linha 1**, posição inicial/final como **fórmulas** (`=E2+1`, `=D3+F3-1`, só quando todo campo tem
+    tamanho), a **linha de exemplo colada na célula do título** da coluna de valor (`J1`) e `=MID($J$1,D2,F2)` abaixo;
+    no delimitado, `TRIM(MID(SUBSTITUTE($J$1,";",REPT(" ",300)),(A2-1)*300+1,300))` (tabulação vira `CHAR(9)`).
+    **Armadilha do SheetJS:** célula `{f,v}` sem `t` sai como `t="str"` (resultado como texto) — dar `t` explícito
+    (`n`/`s`). A prova de que as fórmulas valem num motor de verdade foi gravar **sem o valor guardado**, recalcular no
+    LibreOffice e comparar (63 células, 0 divergências). O Excel recalcula ao abrir; o `SUBSTITUTE` do delimitado não
+    respeita aspas (o valor guardado usa o parser RFC 4180). O **rodapé** e as colunas "Exemplo formato", "Complemento"
+    e "Campo chave" seguem a descrição do dono — nenhuma referência as traz — e estão em `tasks/backlog.md`. O título
+    da coluna de destino é **dado do projeto** (`rotuloDestino`), não constante: assim o repositório continua sem nome
+    de produto e quem usa escreve o nome do seu sistema.
   - **Tela:** `npm run layout-arquivos` (`scripts/conferir-layout-arquivos.mjs`, roda no CI) percorre os dois casos —
     posicional (editar, reordenar, validar o exemplo com defeitos, 5 mil linhas, relatório) e CSV por `sp_help`
     (importar, validar em ISO-8859-1, `.xlsx`, `.json`, recarregar) — **sob a CSP aplicada**, com checagem de que um

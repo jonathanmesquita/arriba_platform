@@ -319,30 +319,89 @@ test("arquivo em UTF-8 na posicional ganha a nota sobre caracteres × bytes", as
 
 /* ------------------------------ exportação ------------------------------ */
 
-test("planilha: REGRAS + uma aba por layout, com as colunas do modelo e o rodapé", () => {
+/** Valor de uma célula da matriz da planilha: as de fórmula são {f, v}. */
+const valorDe = (c) => (c && typeof c === "object" ? c.v : c);
+const formulaDe = (c) => (c && typeof c === "object" ? c.f : undefined);
+
+test("planilha: REGRAS na coluna B e uma aba por layout, com o nome do layout na aba", () => {
   const p = projetoExemplo();
-  p.rotuloDestino = "DESTINO X";
   const abas = L.montarPlanilhas(p);
   assert.deepEqual(abas.map((a) => a.nome), ["REGRAS", "Carga Cobrança Operação", "Carga de títulos (CSV)"]);
-  assert.equal(abas[0].linhas[0][0], "REGRAS");
-  assert.deepEqual(abas[0].linhas.slice(3).map((l) => l[0]), L.CAMPOS_REGRAS.map((c) => c[1]));
+  const regras = abas[0].linhas;
+  assert.deepEqual(regras[0], ["", "Projeto: Exemplo — Carga de cobrança"]);
+  assert.match(regras[1][1], /^Tipo de arquivo: Posicional/);
+  assert.match(regras[2][1], /^Arquivo: OPERACAO_\[DDMMAAAA\]\.txt/);
+  assert.match(regras[3][1], /^Seleção de dados: /);
+  const titulos = regras.filter((l) => l.length === 2 && l[0] === "" && !l[1].includes(": ")).map((l) => l[1]);
+  assert.ok(titulos.includes("Regra de remessas") && titulos.includes("Header e Trailer") && titulos.includes("Associação de tipos (relacionamento entre os registros)"));
+  assert.ok(regras.every((l) => l.length === 0 || l[0] === ""), "tudo na coluna B; a A é só margem");
+});
 
-  const fixa = abas[1].linhas;
-  assert.deepEqual(fixa[0], ["Carga Cobrança Operação"]);
-  assert.deepEqual(fixa[2], ["Index", "Campo", "Tipo", "Posição inicial", "Posição final", "Tamanho", "Decimal", "Descrição", "Exemplo formato", "Valor (exemplo)", "Complemento", "DESTINO X", "Campo chave"]);
-  assert.deepEqual(fixa[3].slice(0, 7), [1, "NomeParceiro", "A", 1, 80, 80, ""]);
-  assert.equal(fixa[3][9], "PARCEIRO EXEMPLO COBRANCAS LTDA".padEnd(80, " ")); // Valor (exemplo) = MID da linha colada
+test("planilha: a tabela de campos começa na linha 1, com as colunas do modelo e o destino com o título do projeto", () => {
+  const p = projetoExemplo();
+  p.rotuloDestino = "DESTINO X";
+  const fixa = L.montarPlanilhas(p)[1].linhas;
+  const cab = fixa[0].map(valorDe);
+  assert.deepEqual(cab.slice(0, 9), ["Index", "Campo", "Tipo", "Posição inicial", "Posição final", "Tamanho", "Decimal", "Descrição", "Exemplo formato"]);
+  assert.deepEqual(cab.slice(10), ["Complemento", "DESTINO X", "Campo chave"]);
+  assert.deepEqual(fixa[1].slice(0, 3).map(valorDe), [1, "NomeParceiro", "A"]);
+  assert.equal(fixa.length, 1 + 12 + 6, "cabeçalho + 12 campos + 6 linhas de rodapé (com as duas em branco), sem título nem linha em branco antes");
+});
+
+test("planilha: no layout fixo as posições são fórmulas, como na planilha de documentação", () => {
+  const fixa = L.montarPlanilhas(projetoExemplo())[1].linhas;
+  // 1º campo: inicial fixa (1); final = D+F-1
+  assert.equal(fixa[1][3], 1);
+  assert.deepEqual(fixa[1][4], { f: "D2+F2-1", v: 80, t: "n" });
+  // demais: inicial = final do anterior + 1
+  assert.deepEqual(fixa[2][3], { f: "E2+1", v: 81, t: "n" });
+  assert.deepEqual(fixa[2][4], { f: "D3+F3-1", v: 90, t: "n" });
   const chave = fixa.find((l) => l[1] === "CodigoCPFCNPJ");
-  assert.deepEqual([chave[3], chave[4], chave[5], chave[12]], [141, 154, 14, "X"]);
+  assert.deepEqual([valorDe(chave[3]), valorDe(chave[4]), chave[5], chave[12]], [141, 154, 14, "X"]);
+});
+
+test("planilha: a linha de exemplo vai no cabeçalho de Valor (exemplo) e cada valor é um MID dela", () => {
+  const fixa = L.montarPlanilhas(projetoExemplo())[1].linhas;
+  assert.ok(String(fixa[0][9]).startsWith("PARCEIRO EXEMPLO COBRANCAS LTDA"), "J1 guarda a linha colada");
+  assert.equal(formulaDe(fixa[1][9]), "MID($J$1,D2,F2)");
+  assert.equal(valorDe(fixa[1][9]), "PARCEIRO EXEMPLO COBRANCAS LTDA".padEnd(80, " "));
+  const parcela = fixa.find((l) => l[1] === "NumeroParcela");
+  assert.equal(valorDe(parcela[9]), "001"); // zeros à esquerda preservados
+});
+
+test("planilha: no delimitado não há posição e o valor separa pelo delimitador (SUBSTITUTE/REPT)", () => {
+  const csv = L.montarPlanilhas(projetoExemplo())[2].linhas;
+  assert.deepEqual([csv[1][3], csv[1][4]], ["", ""]);
+  assert.equal(formulaDe(csv[2][9]), 'TRIM(MID(SUBSTITUTE($J$1,";",REPT(" ",300)),(A3-1)*300+1,300))');
+  assert.equal(valorDe(csv[2][9]), "01234567890");
+  assert.deepEqual(csv.at(-1).slice(-2), ["Delimitado", ";"]);
+  // tabulação vira CHAR(9)
+  const tab = L.novoLayout({ formato: "delimitado", separador: "\t", linhaExemplo: "a\tb", campos: [campo("A", 5), campo("B", 5)] });
+  const linhas = L.montarPlanilhas({ ...L.novoProjeto(), layouts: [tab] })[1].linhas;
+  assert.match(formulaDe(linhas[1][9]), /SUBSTITUTE\(\$J\$1,CHAR\(9\),/);
+  assert.equal(valorDe(linhas[2][9]), "b");
+});
+
+test("planilha: sem linha de exemplo, J1 é o título da coluna e os valores ficam vazios", () => {
+  const l = L.novoLayout({ campos: [campo("A", 5)] });
+  const linhas = L.montarPlanilhas({ ...L.novoProjeto(), layouts: [l] })[1].linhas;
+  assert.equal(linhas[0][9], "Valor (exemplo)");
+  assert.equal(linhas[1][9], "");
+});
+
+test("planilha: campo sem tamanho derruba as fórmulas de posição (valores fixos, nada de #VALOR!)", () => {
+  const l = L.novoLayout({ campos: [campo("A", 5), campo("B", 0), campo("C", 3)] });
+  const linhas = L.montarPlanilhas({ ...L.novoProjeto(), layouts: [l] })[1].linhas;
+  assert.deepEqual([linhas[1][3], linhas[1][4], linhas[2][3], linhas[3][3], linhas[3][4]], [1, 5, "", 6, 8]);
+});
+
+test("planilha: o rodapé segue a tabela (Sistema; Arquivo)", () => {
+  const fixa = L.montarPlanilhas(projetoExemplo())[1].linhas;
   const rodape = fixa.slice(-5);
   assert.deepEqual(rodape[0], ["Sistema", "Nome do sistema", "Cliente"]);
   assert.deepEqual(rodape[1], ["SIS", "SISTEMA DE EXEMPLO", "CLIENTE EXEMPLO"]);
   assert.deepEqual(rodape[3], ["Arquivo", "Nome", "Código", "Nome do arquivo", "Tamanho do registro", "Formato"]);
   assert.deepEqual(rodape[4], ["", "Carga de operações", "OPE", "OPERACAO_[DDMMAAAA].txt", 277, "Fixo"]);
-
-  const csv = abas[2].linhas;
-  assert.deepEqual(csv[3].slice(3, 5), ["", ""]); // delimitado não tem posição
-  assert.deepEqual(csv.at(-1).slice(-2), ["Delimitado", ";"]);
 });
 
 test("nome de aba: sem caracteres proibidos, até 31 letras e sem repetir", () => {

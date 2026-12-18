@@ -198,12 +198,15 @@ async function validar(p) {
 
   const xlsx = await baixarPor(p, "#btnXlsx");
   const abas = await p.evaluate((bytes) => {
-    const wb = window.XLSX.read(new Uint8Array(bytes), { type: "array" });
-    const linhas = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[1]], { header: 1 });
-    return { nomes: wb.SheetNames, cabecalho: linhas[2], ultima: linhas[linhas.length - 1] };
+    const wb = window.XLSX.read(new Uint8Array(bytes), { type: "array", cellFormula: true });
+    const ws = wb.Sheets[wb.SheetNames[1]];
+    const linhas = window.XLSX.utils.sheet_to_json(ws, { header: 1 });
+    return { nomes: wb.SheetNames, cabecalho: linhas[0], ultima: linhas[linhas.length - 1], formulaValor: ws.J3 && ws.J3.f, valor: ws.J3 && ws.J3.v };
   }, [...xlsx.conteudo]);
   igual("B: o .xlsx tem REGRAS e uma aba por layout", abas.nomes, ["REGRAS", "Layout 1"]);
-  igual("B: o cabeçalho da aba do layout é o do modelo", abas.cabecalho, ["Index", "Campo", "Tipo", "Posição inicial", "Posição final", "Tamanho", "Decimal", "Descrição", "Exemplo formato", "Valor (exemplo)", "Complemento", "Destino", "Campo chave"]);
+  igual("B: o cabeçalho da tabela está na linha 1, com as colunas do modelo", [...abas.cabecalho.slice(0, 9), ...abas.cabecalho.slice(10)], ["Index", "Campo", "Tipo", "Posição inicial", "Posição final", "Tamanho", "Decimal", "Descrição", "Exemplo formato", "Complemento", "Destino", "Campo chave"]);
+  ok("B: a linha de exemplo colada vai no cabeçalho da coluna Valor (exemplo)", String(abas.cabecalho[9]).startsWith("OP2026000001;01234567890"), String(abas.cabecalho[9]).slice(0, 40));
+  ok("B: o Valor (exemplo) do CSV é a fórmula de SUBSTITUTE/REPT sobre essa linha", /SUBSTITUTE\(\$J\$1,";",REPT\(" ",300\)\)/.test(abas.formulaValor) && abas.valor === "01234567890", `${abas.formulaValor} → ${abas.valor}`);
   ok("B: o rodapé do .xlsx diz Delimitado e o separador", abas.ultima.includes("Delimitado") && abas.ultima.includes(";"), JSON.stringify(abas.ultima));
 
   // .json: salvar, excluir, abrir
@@ -242,13 +245,22 @@ async function validar(p) {
   await ir(p, "exportar");
   const xlsx = await baixarPor(p, "#btnXlsx");
   const info = await p.evaluate((bytes) => {
-    const wb = window.XLSX.read(new Uint8Array(bytes), { type: "array", raw: true });
-    const fixa = window.XLSX.utils.sheet_to_json(wb.Sheets["Carga Cobrança Operação"], { header: 1 });
-    return { nomes: wb.SheetNames, parcela: fixa[3 + 5], tam: fixa[fixa.length - 1] };
+    const wb = window.XLSX.read(new Uint8Array(bytes), { type: "array", raw: true, cellFormula: true });
+    const ws = wb.Sheets["Carga Cobrança Operação"];
+    const fixa = window.XLSX.utils.sheet_to_json(ws, { header: 1 });
+    const celula = (ref) => ({ f: ws[ref] && ws[ref].f, v: ws[ref] && ws[ref].v, t: ws[ref] && ws[ref].t });
+    const regras = window.XLSX.utils.sheet_to_json(wb.Sheets.REGRAS, { header: 1 });
+    return {
+      nomes: wb.SheetNames, parcela: fixa.find((l) => l[1] === "NumeroParcela"), tam: fixa[fixa.length - 1],
+      d3: celula("D3"), e2: celula("E2"), j2: celula("J2"), regras1: regras[1], regras0: regras[0]
+    };
   }, [...xlsx.conteudo]);
   igual("C: abas do exemplo", info.nomes, ["REGRAS", "Carga Cobrança Operação", "Carga de títulos (CSV)"]);
+  igual("C: as posições do layout fixo são fórmulas (D3 = E2+1, E2 = D2+F2-1)", [info.d3, info.e2], [{ f: "E2+1", v: 81, t: "n" }, { f: "D2+F2-1", v: 80, t: "n" }]);
+  igual("C: o Valor (exemplo) é MID($J$1;inicial;tamanho)", info.j2.f, "MID($J$1,D2,F2)");
   igual("C: o Valor (exemplo) conserva os zeros à esquerda (NumeroParcela = 001)", [info.parcela[1], info.parcela[9]], ["NumeroParcela", "001"]);
   igual("C: rodapé da aba fixa: Tamanho do registro e formato", [info.tam[4], info.tam[5]], [277, "Fixo"]);
+  ok("C: a aba REGRAS tem tudo na coluna B (\"Tipo de arquivo: …\")", String(info.regras1[1]).startsWith("Tipo de arquivo: Posicional") && !info.regras1[0], JSON.stringify(info.regras1).slice(0, 80));
   await p.selectOption("#modeloLayout", "exemplo-posicional");
   const modelo = await baixarPor(p, "#btnModelo");
   ok("C: linha-modelo posicional tem 277 posições + CRLF", modelo.conteudo.length === 279, String(modelo.conteudo.length));

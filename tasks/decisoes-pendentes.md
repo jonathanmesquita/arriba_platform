@@ -4,6 +4,18 @@ Só o que depende de decisão de quem é dono do projeto. Cada item diz o que tr
 
 ---
 
+## ⏳ Layout de arquivo: campo obrigatório por campo e aba "Problemas" no `.xlsx`
+
+Uma das planilhas de referência marca cada campo como **Obrigatório** ou **Opcional**; o módulo só tem "Campo chave"
+(vazio só reclama se for chave). A mesma planilha tem uma aba "Problemas" (Campo | Qtde registros | Problema |
+Severidade) que o módulo poderia exportar a partir do resultado da validação.
+
+**O que trava:** nada — o módulo funciona como está. **Opções:** (a) manter só "Campo chave"; (b) acrescentar um
+indicador Obrigatório/Opcional por campo (muda o modelo do projeto, o `.json`, a tela e a validação); (c) só exportar
+a aba "Problemas". Sem decisão, fica como está.
+
+---
+
 ## ⏳ Conteúdo de empresa que ainda está no histórico do git
 
 O histórico recomeçou em 13/11/2026, mas o primeiro commit já trazia dois textos de empresa que só foram trocados

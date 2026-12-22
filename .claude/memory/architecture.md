@@ -27,6 +27,7 @@ iria para o ar como arquivo estático.
 | Dark mode | `assets/js/theme.js` (`body.dark-mode`) | site inteiro |
 | Layouts CSV do cobrança | `tools/cobranca/arriba-csv-generator/layouts-csv.js` | gerador CSV + validador de CSV |
 | Layout de arquivo (lógica, sem DOM) | `tools/dados/layout-arquivos/layout-logica.js` | tela do módulo, `scripts/tests/layout-arquivos.test.mjs` e o teste de tela |
+| Mensagens SOAP (lógica, sem DOM) | `tools/dados/soap/soap-logica.js` | tela do módulo, `scripts/tests/soap.test.mjs` e o teste de tela (`npm run soap`) |
 | Motor de arquivo posicional | `tools/cobranca/cnab400/engine.js` | CNAB 400 (`banks/*.js`) **e** bureau de crédito (`layouts/*.js`) |
 | Processo de negativação | `tools/cobranca/bureau/processo.js` | ferramenta bureau de crédito + página do processo |
 | Base de erros do cobrança | `assets/data/cobranca-knowledge-base.js` | página de erros, chatbot, support-copilot, base do chat-ia |

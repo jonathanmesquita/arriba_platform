@@ -132,6 +132,7 @@ memory. No secret is ever shipped with the static site. Other servers only exist
 | **SQL Playground + SQL course** | An in-browser database with schema explorer, history and saved queries, plus lessons with exercises graded on the spot |
 | **Visual SQL query builder** | Builds T-SQL reports by picking tables and filters |
 | **Live web editor** | HTML, CSS and JS with live preview in a sandboxed iframe |
+| **SOAP messages** | Builds a SOAP 1.1/1.2 envelope and its HTTP request, sends it to a simulated in-page service and reads the response and Fault — a study tool, no real service is called |
 | **API console** (sign-in required) | Validates CPF, CNPJ (including the 2026 alphanumeric format), e-mail, phone, CSV and JSON, and looks up postal codes, companies and banks in free public APIs — through the project's private API |
 | **DNS and e-mail checker** | Checks whether the records a provider asked for are actually published, and reviews SPF, DKIM and DMARC — queried from the browser over DNS-over-HTTPS |
 | **Device and IP info** | Public IP, browser, operating system, screen and time zone, in one block to paste into a support ticket |
@@ -159,7 +160,7 @@ arriba_platform/
 ├─ index.html                 # Home: menu, search and tool shortcuts
 ├─ tools/
 │  ├─ cobranca/               # CNAB 400 and 240, CSV generator, test data, SQL tools, letter templates
-│  ├─ dados/                  # CSV/JSON validators, file-layout documenter and validator, converters, decoder, web editor, API console
+│  ├─ dados/                  # CSV/JSON validators, file-layout documenter and validator, SOAP message builder and reader, converters, decoder, web editor, API console
 │  └─ rede/                   # DNS and e-mail checker, device and IP info
 ├─ pages/                     # about, case studies, guides, CNAB standards reference, admin
 ├─ apps/                      # standalone apps with their own backend (not deployed with the site)

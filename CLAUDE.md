@@ -69,7 +69,7 @@ cd scripts && npm install && npm run contraste
 
 O `scripts/package.json` existe **só** para essas conferências — o site continua sem build e
 sem dependência. Não mova nada dele para a raiz. **As duas rodam sozinhas em todo PR**
-(`.github/workflows/conferencias.yml`), junto com `node --check` em todo `.js` fora de
+(`.github/workflows/conferencias.yml`), junto com a conferência de sintaxe (`node --input-type=module --check < arquivo`) em todo `.js` fora de
 `apps/` e, em cada app de `apps/` (um job por app, com o lockfile dele; nenhum precisa de banco nem de
 segredo), **`build`, `typecheck` e os testes de servidor, nessa ordem**: o `build` roda o `prisma generate`
 e o `typecheck` depende do client gerado. Os testes rodam via `tsx` e não compilam — sem `build` e
@@ -84,8 +84,10 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
 - **Menu + busca:** `assets/js/navigation-v2.js`. O mega-menu é **gerado por JS**, não é
   HTML fixo. Adicionar item ao menu = adicionar em `links` do grupo; adicionar à busca =
   adicionar em `searchItems` (exportado). `assets/js/search.js` (busca da home) **importa**
-  esse mesmo `searchItems` — não duplicar dados de ferramentas lá. Rode `node --check`
-  após editar: não há build para acusar erro de sintaxe.
+  esse mesmo `searchItems` — não duplicar dados de ferramentas lá. Confira a sintaxe
+  após editar (`node --input-type=module --check < arquivo.js`): não há build para acusar erro. **Não use `node --check arquivo.js`
+  sozinho:** em arquivo com `import`/`export` e sem `"type": "module"` ele sai com 0 mesmo com erro de sintaxe (foi o caso de 60 dos 75 `.js` do site, e
+  o passo do CI era cego a eles até dez/2026).
   - **Regra de nome (nov/2026): o rótulo diz o que a ferramenta FAZ**, em português, para
     quem não conhece o domínio — o teste é um recrutador entender sem perguntar. Sigla de
     nicho vai com explicação ("Arquivo bancário (CNAB 400)"); código interno nunca aparece
@@ -373,6 +375,25 @@ Estes recursos são definidos em **um lugar só**. Ao mudar, edite apenas a font
     posicional (editar, reordenar, validar o exemplo com defeitos, 5 mil linhas, relatório) e CSV por `sp_help`
     (importar, validar em ISO-8859-1, `.xlsx`, `.json`, recarregar) — **sob a CSP aplicada**, com checagem de que um
     valor `<img onerror>` do arquivo aparece como texto. Tudo da tela entra por `textContent`/`value`.
+- **Mensagens SOAP: montar, enviar e ler** (`tools/dados/soap/`, dez/2026): ferramenta de **estudo**, no molde do Layout de
+  arquivo — `soap-logica.js` (**sem DOM**, com `scripts/tests/soap.test.mjs`), `soap-exemplos.js` e `soap.js` (só desenha). Três
+  assuntos que não se misturam: **XML** (`lerXml`), **SOAP** (envelope, requisição HTTP, `lerEnvelope`, Fault) e o **serviço simulado**
+  (`responder`). **Nada chama serviço real** e isso é o desenho, não uma limitação provisória: o navegador só lê resposta de outro
+  domínio com CORS liberado, e consulta real traz dado de pessoa. O "Enviar" é uma chamada de função dentro da página; o serviço é
+  fictício (`ConsultarParcelas`, contratos `CT-1001`/`CT-2002`, domínio `.invalid`, que nunca resolve) e o teste de tela prova que
+  nenhuma requisição sai para ele. Um serviço real de cliente deu origem ao pedido, mas **nome, host e operação dele não entram aqui**.
+  - **Leitor de XML próprio**, e não `DOMParser`: o teste roda em Node, e ele **recusa `DOCTYPE`/`ENTITY`** (XXE e expansão de entidades;
+    SOAP não usa DTD), limita tamanho/profundidade/elementos e diz **linha e coluna** do erro. Namespace é resolvido de verdade.
+  - **O que a especificação diz e a ferramenta segue:** 1.1 usa `Content-Type: text/xml` + cabeçalho `SOAPAction: "…"` (entre aspas);
+    1.2 usa `application/soap+xml` com `action="…"` no Content-Type e **não tem** cabeçalho SOAPAction; os filhos do `Fault` 1.1 **não têm
+    namespace** (`faultcode`, `faultstring`, `detail`) e os do 1.2 têm; `Content-Length` conta **bytes** UTF-8. O serviço simulado imita o ASMX
+    do .NET: SOAPAction padrão = namespace + "/" + operação, e **todo Fault sai com HTTP 500** (a especificação manda 400 para Sender).
+  - **Valor tipado** (`erroDoValor`): decimal com vírgula e data `DD/MM/AAAA` são recusados com a dica do formato XSD — é o engano mais comum de quem
+    vem do pt-BR. Valor digitado entra no XML **sempre escapado** (`escaparXml`), inclusive quando volta numa mensagem de Fault; a tela usa só `textContent`.
+  - **Lista × registro:** `acharTabela` só reconhece lista com **2 ou mais** itens (uma lista de um item é indistinguível de um registro); nesse caso a
+    tela mostra os campos achatados. Não é falha, é a ambiguidade do ASMX.
+  - **Tela:** `npm run soap` (`scripts/conferir-soap.mjs`, roda no CI) percorre montar 1.1/1.2, validação, envio, Fault 1.1/1.2, cabeçalho, XML editado à mão e
+    leitura, **sob a CSP aplicada**, com XML colado contendo `<img onerror>` aparecendo como texto.
 - **Base64** (`tools/dados/base64-pdf/` e `decodificador/`): decode 100% no browser.
   `base64-pdf` extrai Base64 embutido em JSON automaticamente (detecta por magic bytes
   `%PDF`). `decodificador/` é o conversor universal (Base64, URL, HTML entities, hex,
@@ -684,6 +705,7 @@ Entregue e funcionando:
 - Validador de CSV e gerador de CSV compartilhando a mesma fonte de layouts.
 - Utilitários de dados: JSON, hash, CSV↔JSON, Base64→PDF, decodificador universal.
 - Layout de arquivo (posicional e CSV): documentar o layout como na planilha, importar campos de um `sp_help`, validar o arquivo do cliente linha a linha (inclusive notação científica e zeros perdidos pelo Excel) e exportar para `.xlsx`, modelo e `.json`.
+- Mensagens SOAP (montar, enviar e ler): estudo de SOAP 1.1/1.2 com serviço simulado local, leitura de resposta e Fault; nenhuma chamada a serviço real.
 - Rede e diagnóstico: "Meu IP, navegador e sistema" e "Conferir DNS e e-mail de um domínio"
   (registros esperados, SPF, DKIM, DMARC), tudo pelo navegador.
 - Massa de dados fictícios e decodificador/criador de modelo de carta.

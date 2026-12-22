@@ -130,3 +130,6 @@ jobs:
       - name: Layout de arquivo (os dois casos de uso na tela, com a CSP aplicada)
         working-directory: scripts
         run: npm run layout-arquivos
+      - name: Mensagens SOAP (montar, enviar ao serviço simulado e ler, com a CSP aplicada)
+        working-directory: scripts
+        run: npm run soap

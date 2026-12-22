@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mensagens SOAP (montar, enviar e ler) - Arriba Platform</title>
+  <link rel="canonical" href="https://arriba.jm.dev.br/tools/dados/soap/soap.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Arriba Platform" />
+  <meta property="og:title" content="Mensagens SOAP (montar, enviar e ler) - Arriba Platform" />
+  <meta property="og:description" content="Estude SOAP na prática: monte o envelope e a requisição HTTP (1.1 e 1.2), envie a um serviço simulado e leia a resposta e o Fault. Tudo no navegador, sem chamar serviço real." />
+  <meta property="og:url" content="https://arriba.jm.dev.br/tools/dados/soap/soap.html" />
+  <meta property="og:image" content="https://arriba.jm.dev.br/assets/img/capas-wallpaper-menus/arriba-hero-bg.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="description" content="Monte o envelope e a requisição HTTP de uma chamada SOAP (1.1 e 1.2), envie a um serviço simulado e leia a resposta e o Fault. Estudo de SOAP/ASMX com dados fictícios; nenhuma rede é usada." />
+  <link rel="icon" href="/assets/icons/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" />
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/utilitarios.css" />
+  <link rel="stylesheet" href="soap.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <a href="../../../index.html" class="brand">ARRIBA</a>
+    <a href="../../../index.html" class="back-link">← Voltar para plataforma</a>
+  </header>
+
+  <section class="hero">
+    <div class="container-page">
+      <span class="kicker">Estudo · Integração</span>
+      <h1>Mensagens SOAP: montar, enviar e ler</h1>
+      <p>
+        SOAP é um jeito de chamar uma operação de outro sistema mandando um <strong>envelope XML</strong> por HTTP.
+        Aqui você <strong>monta</strong> a requisição (SOAP 1.1 e 1.2), <strong>envia a um serviço simulado</strong> e
+        <strong>lê a resposta</strong>, inclusive o <strong>Fault</strong> (a mensagem de erro do SOAP). O serviço é
+        fictício e roda dentro desta página: <strong>nenhuma rede é usada</strong> e nenhum dado sai do navegador.
+      </p>
+      <div class="hero-links">
+        <a href="#secao-montar">Montar a requisição →</a>
+        <a href="#secao-ler">Ler uma resposta →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-page layout">
+    <main class="main-stack">
+
+      <!-- 0. ENTENDER -->
+      <section class="panel card-section" id="secao-entender">
+        <h2>Antes de começar: o que há numa chamada SOAP</h2>
+        <p class="hint">Abra os itens que precisar. Todos os exemplos usam um serviço inventado (<code>exemplo.arriba.invalid</code>).</p>
+
+        <details class="estudo" open>
+          <summary>O envelope: Envelope, Header, Body e Fault</summary>
+          <p>
+            A mensagem é um XML com <code>Envelope</code> na raiz. Dentro dele, <code>Header</code> (opcional: credenciais, sessão)
+            e <code>Body</code> (obrigatório). No <code>Body</code> vai <strong>o nome da operação</strong>, com os parâmetros
+            como elementos filhos; na volta, o <code>Body</code> traz a resposta ou um <code>Fault</code>.
+          </p>
+          <pre class="codigo">&lt;soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"&gt;
+  &lt;soap:Header&gt; … opcional … &lt;/soap:Header&gt;
+  &lt;soap:Body&gt;
+    &lt;ConsultarParcelas xmlns="http://exemplo.arriba.invalid/parcelas"&gt;   ← a operação
+      &lt;codigoContrato&gt;CT-1001&lt;/codigoContrato&gt;                       ← um parâmetro
+    &lt;/ConsultarParcelas&gt;
+  &lt;/soap:Body&gt;
+&lt;/soap:Envelope&gt;</pre>
+          <p>
+            O <strong>namespace</strong> (<code>xmlns</code>) do elemento da operação faz parte do contrato: se estiver diferente do
+            que o serviço espera, ele não reconhece a operação. Em serviços ASMX do .NET, quando ninguém o define, vale o padrão
+            <code>http://tempuri.org/</code>.
+          </p>
+        </details>
+
+        <details class="estudo">
+          <summary>SOAP 1.1 × SOAP 1.2: o que muda</summary>
+          <div class="table-wrap">
+            <table class="csv-table">
+              <thead><tr><th>Ponto</th><th>SOAP 1.1</th><th>SOAP 1.2</th></tr></thead>
+              <tbody>
+                <tr><td>Namespace do Envelope</td><td class="valor">http://schemas.xmlsoap.org/soap/envelope/</td><td class="valor">http://www.w3.org/2003/05/soap-envelope</td></tr>
+                <tr><td>Content-Type</td><td class="valor">text/xml; charset=utf-8</td><td class="valor">application/soap+xml; charset=utf-8</td></tr>
+                <tr><td>Operação chamada</td><td>cabeçalho HTTP <code>SOAPAction: "…"</code> (entre aspas)</td><td>parâmetro <code>action="…"</code> dentro do Content-Type; o cabeçalho SOAPAction deixa de existir</td></tr>
+                <tr><td>Fault: código</td><td><code>faultcode</code>: Client, Server, VersionMismatch, MustUnderstand</td><td><code>Code/Value</code>: Sender, Receiver, VersionMismatch, MustUnderstand, DataEncodingUnknown (e <code>Subcode</code>)</td></tr>
+                <tr><td>Fault: mensagem</td><td><code>faultstring</code></td><td><code>Reason/Text</code> com <code>xml:lang</code></td></tr>
+                <tr><td>Fault: detalhe</td><td><code>detail</code> (sem namespace)</td><td><code>Detail</code> (com namespace)</td></tr>
+                <tr><td>HTTP de um Fault</td><td>500</td><td>400 (Sender) ou 500 (Receiver) pela especificação; o ASMX responde 500 nos dois</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details class="estudo">
+          <summary>Fault: a mensagem de erro do SOAP</summary>
+          <p>
+            Um <code>Fault</code> no <code>Body</code> significa "recebi sua chamada e ela falhou". O HTTP 500 que vem junto <strong>não
+            é falha de rede</strong>: é o serviço dizendo o motivo, e o motivo está no XML. Regra prática:
+            <strong>Client/Sender</strong> = o erro é da requisição (corrija e reenvie); <strong>Server/Receiver</strong> = o erro é do
+            serviço (pode ser temporário). Esta ferramenta mostra os dois e explica o código.
+          </p>
+        </details>
+
+        <details class="estudo">
+          <summary>Como descobrir o contrato de um serviço (WSDL e página de ajuda)</summary>
+          <p>
+            O contrato é o <strong>WSDL</strong>: um XML que lista operações, parâmetros, tipos e o endereço. Em um serviço ASMX do .NET,
+            acrescentar <code>?wsdl</code> ao endereço do serviço mostra o WSDL, e a página do serviço lista as operações; a página de cada
+            operação (<code>?op=NomeDaOperacao</code>) traz um <strong>exemplo de requisição e de resposta</strong> em 1.1 e 1.2, com os
+            tipos de cada parâmetro. É daí que se copia a estrutura para montar a chamada aqui.
+          </p>
+        </details>
+
+        <details class="estudo">
+          <summary>Erros comuns ao montar a chamada</summary>
+          <ul class="lista-estudo">
+            <li><strong>Decimal com vírgula.</strong> O tipo <code>decimal</code> do XSD usa ponto: <code>150.00</code>, não <code>150,00</code>.</li>
+            <li><strong>Data fora do padrão.</strong> <code>date</code> é <code>AAAA-MM-DD</code>; <code>dateTime</code> é <code>AAAA-MM-DDThh:mm:ss</code>.</li>
+            <li><strong>Namespace ou SOAPAction diferentes.</strong> No 1.1 o serviço escolhe a operação pelo SOAPAction; no ASMX o padrão é namespace + "/" + operação.</li>
+            <li><strong>Content-Length em bytes, não em caracteres.</strong> "ação" tem 4 caracteres e 6 bytes em UTF-8.</li>
+            <li><strong>Caractere especial no valor.</strong> <code>&lt;</code> e <code>&amp;</code> precisam virar <code>&amp;lt;</code> e <code>&amp;amp;</code>. A ferramenta escapa sozinha.</li>
+            <li><strong>Mistura de versão.</strong> Envelope 1.2 com Content-Type de 1.1 (ou o contrário) gera <code>VersionMismatch</code>.</li>
+          </ul>
+        </details>
+
+        <div class="nota">
+          <strong>O que esta ferramenta faz e não faz.</strong> Ela monta e lê mensagens e conversa com um <strong>serviço simulado
+          dentro da página</strong>. Não chama serviço de verdade: o navegador só consegue ler a resposta de outro domínio se o servidor
+          liberar (CORS), e consultas reais trazem dado de pessoas. Para estudar um serviço real, use as mensagens montadas aqui em uma
+          ferramenta de linha de comando ou em um cliente de API, sempre com dados de teste.
+        </div>
+      </section>
+
+      <!-- 1. MONTAR -->
+      <section class="panel card-section" id="secao-montar">
+        <h2>1. Montar a requisição</h2>
+        <p class="hint">
+          Preencha como na página de ajuda de uma operação. O envelope e a requisição HTTP se atualizam sozinhos.
+          O serviço simulado entende a operação <code>ConsultarParcelas</code>, com os contratos fictícios <code>CT-1001</code> e <code>CT-2002</code>.
+        </p>
+        <div class="actions actions-topo">
+          <button type="button" class="btn-arriba btn-outline-arriba" id="btnExemplo"><i class="fa-solid fa-flask me-2"></i>Carregar o exemplo</button>
+        </div>
+
+        <div id="formMontar">
+          <div class="grade-form">
+            <div>
+              <label for="url">Endereço do serviço (URL)</label>
+              <input type="text" class="form-control" id="url" autocomplete="off" spellcheck="false" />
+            </div>
+            <div>
+              <label for="versao">Versão do SOAP</label>
+              <select class="form-select" id="versao">
+                <option value="1.1">SOAP 1.1</option>
+                <option value="1.2">SOAP 1.2</option>
+              </select>
+            </div>
+            <div>
+              <label for="operacao">Operação</label>
+              <input type="text" class="form-control" id="operacao" autocomplete="off" spellcheck="false" />
+            </div>
+            <div>
+              <label for="espaco">Namespace do serviço</label>
+              <input type="text" class="form-control" id="espaco" autocomplete="off" spellcheck="false" />
+            </div>
+            <div>
+              <label for="acao">SOAPAction / action</label>
+              <input type="text" class="form-control" id="acao" autocomplete="off" spellcheck="false" />
+              <span class="hint">Vazio = namespace + "/" + operação (o padrão do ASMX).</span>
+            </div>
+          </div>
+
+          <h3 class="sub">Parâmetros da operação</h3>
+          <div class="table-wrap table-wrap-baixa">
+            <table class="csv-table" id="tabelaParametros">
+              <thead><tr><th>Nome</th><th>Tipo XSD</th><th>Valor</th><th><span class="visually-hidden">Remover</span></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-arriba btn-light-arriba" id="btnAddParametro"><i class="fa-solid fa-plus me-2"></i>Adicionar parâmetro</button>
+          </div>
+
+          <h3 class="sub">Cabeçalho SOAP (opcional)</h3>
+          <label class="opcao" for="usarCabecalho"><input type="checkbox" id="usarCabecalho" />Enviar um cabeçalho SOAP, como uma credencial</label>
+          <div class="grade-form" id="blocoCabecalho">
+            <div>
+              <label for="cabNome">Nome do bloco</label>
+              <input type="text" class="form-control" id="cabNome" autocomplete="off" spellcheck="false" />
+            </div>
+            <div>
+              <label for="cabItens">Itens (um por linha: nome=valor)</label>
+              <textarea class="form-control mono-area" id="cabItens" rows="2" spellcheck="false"></textarea>
+              <span class="hint">O serviço simulado só aceita o token <code>token-de-exemplo</code>.</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="avisosMontagem" class="hidden" role="alert"></div>
+
+        <h3 class="sub">Requisição HTTP gerada</h3>
+        <pre class="codigo codigo-saida" id="saidaHttp" aria-label="Cabeçalhos HTTP da requisição"></pre>
+
+        <label class="opcao u-mt-10" for="editarXml"><input type="checkbox" id="editarXml" />Editar o XML à mão (para provocar erros e ver o que o serviço responde)</label>
+        <label for="envelopeXml" class="rotulo-area">Envelope (corpo da requisição)</label>
+        <textarea class="form-control mono-area" id="envelopeXml" rows="14" spellcheck="false" readonly></textarea>
+
+        <div class="actions">
+          <button type="button" class="btn-arriba btn-red-arriba" id="btnEnviar"><i class="fa-solid fa-paper-plane me-2"></i>Enviar ao serviço simulado</button>
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnCopiar"><i class="fa-regular fa-copy me-2"></i>Copiar a requisição</button>
+        </div>
+        <p class="hint u-mt-10" id="estadoEnvio" role="status"></p>
+        <pre class="codigo codigo-saida hidden" id="respostaHttp" aria-label="Resposta HTTP do serviço simulado"></pre>
+      </section>
+
+      <!-- 2. LER -->
+      <section class="panel card-section" id="secao-ler">
+        <h2>2. Ler uma resposta</h2>
+        <p class="hint">
+          Cole qualquer envelope SOAP (resposta, requisição ou Fault). A resposta do serviço simulado já vem para cá ao clicar em
+          "Enviar". Dados de pessoas reais não devem ser colados.
+        </p>
+        <label for="respostaXml" class="rotulo-area">Envelope SOAP</label>
+        <textarea class="form-control mono-area" id="respostaXml" rows="10" spellcheck="false" placeholder="Cole aqui o XML do envelope…"></textarea>
+        <div class="actions">
+          <button type="button" class="btn-arriba btn-red-arriba" id="btnLer"><i class="fa-solid fa-magnifying-glass me-2"></i>Ler</button>
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnRespOk">Resposta de sucesso</button>
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnRespFalha">Fault (contrato inexistente)</button>
+          <button type="button" class="btn-arriba btn-light-arriba" id="btnRespAtributos">Atributos, CDATA e xsi:nil</button>
+        </div>
+
+        <div id="leitura" class="hidden">
+          <div id="leituraErro" class="validation-msg erro hidden" role="alert"></div>
+          <div id="leituraOk" class="hidden">
+            <div class="summary-grid u-mt-14" id="leituraResumo"></div>
+
+            <div id="leituraFalha" class="falha hidden">
+              <h3>Fault: o serviço respondeu com uma falha</h3>
+              <dl id="leituraFalhaDados" class="dados-falha"></dl>
+              <p id="leituraFalhaExplica" class="explica"></p>
+              <p class="hint">Detalhe enviado pelo serviço (<code>detail</code>):</p>
+              <pre class="codigo codigo-saida" id="leituraFalhaDetalhe"></pre>
+            </div>
+
+            <div id="blocoTabela" class="hidden">
+              <h3 class="sub">Lista de registros encontrada</h3>
+              <p class="hint" id="legendaTabela"></p>
+              <div class="table-wrap table-wrap-baixa"><table class="csv-table" id="tabelaLista"></table></div>
+            </div>
+
+            <div id="blocoCampos" class="hidden">
+              <h3 class="sub">Todos os campos da resposta</h3>
+              <div class="table-wrap table-wrap-baixa"><table class="csv-table" id="tabelaCampos"><thead><tr><th>Caminho</th><th>Valor</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <h3 class="sub">XML organizado</h3>
+            <pre class="codigo codigo-saida" id="leituraXml"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="soap.js"></script>
+  <script type="module" src="../../../assets/js/tema-init.js"></script>
+</body>
+
+</html>

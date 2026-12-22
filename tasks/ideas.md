@@ -24,3 +24,6 @@ Sem compromisso e sem formato rígido. Promover para `backlog.md` quando virar t
   o arquivo), em vez de só poder ignorá-los.
 - Layout de arquivo: conferir **relacionamento entre arquivos** (todo `ID_CONTRATO` de Títulos existe em Contratos) lendo
   dois arquivos de uma vez.
+- Mensagens SOAP: **importar um WSDL colado** (operações, parâmetros e tipos) para montar a requisição sem digitar, e aceitar parâmetros
+  **complexos** (elementos aninhados e listas), que hoje só existem como parâmetro simples de tipo XSD.
+- Mensagens SOAP: exportar a requisição montada como `curl` e como coleção para cliente de API, para quem vai testar um serviço de verdade com dado de teste.

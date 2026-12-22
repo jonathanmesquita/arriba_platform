@@ -82,9 +82,10 @@ const menuData = {
                 label: "Código e SQL",
                 badge: "Desenvolvimento",
                 title: "Código e SQL",
-                description: "Escreva e execute HTML, CSS, JavaScript e SQL no navegador, e teste a API do projeto.",
+                description: "Escreva e execute HTML, CSS, JavaScript e SQL no navegador, estude mensagens SOAP e teste a API do projeto.",
                 links: [
                     ["Editor HTML, CSS e JS (preview ao vivo)", "tools/dados/editor-web/editor-web.html"],
+                    ["Mensagens SOAP (montar, enviar e ler)", "tools/dados/soap/soap.html"],
                     ["Validar e consultar pela API (área restrita)", "tools/dados/api-privada/api-privada.html"],
                     ["SQL Playground (simulador no navegador)", "tools/cobranca/sql-playground/sql-playground.html"],
                     ["Construtor visual de consultas SQL", "tools/cobranca/query-builder/query-builder.html"]
@@ -160,6 +161,7 @@ export const searchItems = [
     ["Leitor de cartas modelo", "carta modelo template decodificador leitor html gzip variaveis campos impressao", "tools/cobranca/modelo-carta-decoder/modelo-carta-decoder.html"],
     ["Base64 para PDF", "base64 boleto pdf decode decodificar converter arquivo data uri json download visualizar", "tools/dados/base64-pdf/base64-pdf.html"],
     ["Validador de JSON", "json validador validar formatar indentar sintaxe erro parse", "tools/dados/json-validator/json_validator.html"],
+    ["Mensagens SOAP (montar, enviar e ler)", "soap web service webservice servico asmx wsdl xml envelope header body fault falha soapaction namespace 1.1 1.2 requisicao resposta http content type integracao montar ler simulador estudo estudar parametros operacao", "tools/dados/soap/soap.html"],
     ["Decodificador (Base64, URL, JWT, hex)", "decodificador decode encode codificar base64 url html entities hexadecimal hex binario rot13 unicode escape jwt token json web token", "tools/dados/decodificador/decodificador.html"],
     ["Editor HTML, CSS e JS", "editor web html css javascript js try it yourself playground preview ao vivo iframe sandbox testar codigo front-end frontend pagina snippet aprender praticar", "tools/dados/editor-web/editor-web.html"],
     ["Validar e consultar pela API", "api privada backend rest endpoint validar consultar cpf cnpj alfanumerico email celular telefone cep endereco viacep brasilapi banco bancos csv json postman curl chave login area restrita render express", "tools/dados/api-privada/api-privada.html"],

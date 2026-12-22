@@ -23,11 +23,13 @@ jobs:
           node-version: 22
       - name: vercel.json é JSON válido
         run: node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
+      # Como módulo e pela entrada padrão: `node --check arquivo.js` sai com 0 mesmo com erro de sintaxe quando o
+      # arquivo usa import/export e não há "type": "module" (60 de 75 arquivos). Medido em dez/2026.
       - name: Sintaxe de todo JavaScript do site (fora de apps/)
         run: |
           falhas=0
           for f in $(git ls-files '*.js' '*.mjs' | grep -v '^apps/'); do
-            node --check "$f" || { echo "::error file=$f::erro de sintaxe"; falhas=1; }
+            node --input-type=module --check < "$f" || { echo "::error file=$f::erro de sintaxe"; falhas=1; }
           done
           exit $falhas
       # O teste do sandbox SQL roda as consultas contra o AlaSQL de verdade (devDependency).
@@ -128,3 +130,6 @@ jobs:
       - name: Layout de arquivo (os dois casos de uso na tela, com a CSP aplicada)
         working-directory: scripts
         run: npm run layout-arquivos
+      - name: Mensagens SOAP (montar, enviar ao serviço simulado e ler, com a CSP aplicada)
+        working-directory: scripts
+        run: npm run soap

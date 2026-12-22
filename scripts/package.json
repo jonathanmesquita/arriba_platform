@@ -9,6 +9,7 @@
     "telas": "node conferir-telas-cnab.mjs",
     "csp": "node conferir-csp.mjs",
     "layout-arquivos": "node conferir-layout-arquivos.mjs",
+    "soap": "node conferir-soap.mjs",
     "csp:cabecalhos": "node conferir-cabecalhos.mjs",
     "csp:aplicada": "node conferir-csp-aplicada.mjs",
     "csp:controle": "node conferir-csp-aplicada.mjs --base",

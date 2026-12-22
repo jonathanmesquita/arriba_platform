@@ -156,6 +156,31 @@ export const KNOWLEDGE_BASE = [
     linkManual: "/tools/dados/editor-web/editor-web.html"
   },
   {
+    id: "soap",
+    titulo: "Estudar SOAP: montar a requisição, enviar a um serviço simulado e ler a resposta",
+    produto: "Ferramentas",
+    categoria: "Integração",
+    palavrasChave: ["soap", "wsdl", "asmx", "envelope", "fault", "soapaction", "xml", "web service", "namespace"],
+    perguntaExemplo: "Como monto uma chamada SOAP e entendo o Fault que o serviço devolveu?",
+    caminhoTela: "Ferramentas › Código e SQL › Mensagens SOAP (montar, enviar e ler)",
+    resumo:
+      "Monta o envelope e a requisição HTTP de uma chamada SOAP (1.1 e 1.2), envia a um serviço simulado dentro da " +
+      "página e lê a resposta, inclusive o Fault, com a explicação do código. O serviço é fictício e nenhuma rede é " +
+      "usada: nada sai do navegador.",
+    passos: [
+      "Preencha operação, namespace e parâmetros (ou carregue o exemplo) e escolha a versão do SOAP.",
+      "Confira a requisição HTTP e o envelope gerados; marque \"Editar o XML à mão\" para provocar erros.",
+      "Clique em Enviar ao serviço simulado: a resposta aparece na seção Ler uma resposta.",
+      "Para estudar outro envelope, cole o XML na seção Ler e veja versão, Fault, tabela de registros e XML organizado."
+    ],
+    checklist: [
+      "Decimal do XSD usa ponto (150.00), e data é AAAA-MM-DD",
+      "No SOAP 1.1 a operação vai no cabeçalho SOAPAction; no 1.2, no parâmetro action do Content-Type",
+      "HTTP 500 com Fault não é falha de rede: o motivo está no XML"
+    ],
+    linkManual: "/tools/dados/soap/soap.html"
+  },
+  {
     id: "api-privada",
     titulo: "Validar e consultar dados pela API do projeto",
     produto: "Ferramentas",

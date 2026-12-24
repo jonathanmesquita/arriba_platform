@@ -2,13 +2,14 @@
 
 # Arriba Platform
 
-**A study prototype: browser-based technical tools, in one place.**
+**Browser-based tools for developers, QA and IT support.**
 
-Validators for bank files (CNAB 400) and CSV, test-data generators, a SQL sandbox with
-a course, a live-preview web editor and a multi-provider AI chat app.
-Every tool on the site runs in the browser — no server in the middle, no data leaving the machine.
+Validate CNAB 240/400 bank files and CSV, generate test data, practice SQL and preview web code.
+Arriba is a study prototype built from real support problems. File validation and generation
+run locally in your browser; features that use the private API, DNS resolvers or optional AI
+providers make separate network requests.
 
-[**🔗 Live demo → arriba.jm.dev.br**](https://arriba.jm.dev.br/)
+[**🔗 Live demo → arriba.jm.dev.br**](https://arriba.jm.dev.br/) · [Contribute](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md)
 
 <br>
 
@@ -114,11 +115,11 @@ flowchart LR
     APP[apps/arriba-chat-ia<br/>Express · Postgres] --> LLM
 ```
 
-The site's tools never touch a backend — they process files locally. The one exception is the
-**API console**, which calls the project's private API (a separate repository): you sign in with
-a password that returns an `HttpOnly` cookie, or paste an API key that lives only in the tab's
-memory. No secret is ever shipped with the static site. Other servers only exist for the apps in
-`apps/`, which need sessions, history and encrypted keys.
+The file tools process files locally. The **API console** and administrative pages use the project's
+private API (a separate repository); the console supports password sign-in with an `HttpOnly`
+cookie or an API key held in tab memory. DNS queries and optional AI features also use external
+services. No secret is shipped with the static site. The separate apps in `apps/` need their own
+servers for sessions, history and encrypted keys and are not part of the static deployment.
 
 ## Featured tools
 
@@ -152,6 +153,13 @@ npx serve .          # or VS Code "Live Server"
 
 Each app in `apps/` has its own README with setup steps (database, environment variables,
 first admin user).
+
+## Contribute
+
+Bug reports, reproducible test cases, accessibility improvements and small PRs are welcome.
+The static site can be run locally without a backend or account. Start with
+[the contributor guide](CONTRIBUTING.md) and the [good first issues](https://github.com/jonathanmesquita/arriba_platform/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+If a tool helps you, a star is appreciated — genuine feedback is even more useful.
 
 ## Project structure
 
@@ -191,7 +199,8 @@ background (technical support + hospitality tech) as an edge, not a gap.
 
 > *"Aprender é hackear a si mesmo."*
 
-- 🌐 Portfolio: [arriba.jm.dev.br](https://arriba.jm.dev.br/)
+- 🌐 Portfolio: [jm.dev.br](https://jm.dev.br/)
+- 🔧 Arriba: [arriba.jm.dev.br](https://arriba.jm.dev.br/)
 - 💻 GitHub: [github.com/jonathanmesquita](https://github.com/jonathanmesquita)
 
 ## License
